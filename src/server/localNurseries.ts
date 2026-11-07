@@ -48,18 +48,46 @@ function normalizeQuery(query: string): string {
 }
 
 function extractNurseries(payload: any): Nursery[] {
-  const organic: any[] = Array.isArray(payload?.organic_results) ? payload.organic_results : [];
+  // Check local_results first: SerpApi returns the Google Local Pack (maps 3-pack)
+  // under payload.local_results or payload.local_results.places, carrying real
+  // physical addresses, phones, ratings, reviews, and open hours.
+  const localList: any[] = Array.isArray(payload?.local_results?.places)
+    ? payload.local_results.places
+    : Array.isArray(payload?.local_results)
+      ? payload.local_results
+      : [];
+
+  const rawList = localList.length > 0
+    ? localList
+    : (Array.isArray(payload?.organic_results) ? payload.organic_results : []);
+
   const out: Nursery[] = [];
-  for (const r of organic) {
-    const name = typeof r?.title === 'string' ? r.title.trim() : '';
-    const website = typeof r?.link === 'string' && /^https?:\/\//.test(r.link) ? r.link : null;
+  for (const r of rawList) {
+    const name = typeof r?.title === 'string'
+      ? r.title.trim()
+      : typeof r?.name === 'string'
+        ? r.name.trim()
+        : '';
     if (!name) continue;
+
+    const website = typeof r?.website === 'string' && /^https?:\/\//.test(r.website)
+      ? r.website
+      : typeof r?.link === 'string' && /^https?:\/\//.test(r.link)
+        ? r.link
+        : typeof r?.links?.website === 'string' && /^https?:\/\//.test(r.links.website)
+          ? r.links.website
+          : null;
+
     out.push({
       name: name.slice(0, 120),
       address: typeof r?.address === 'string' && r.address ? r.address.slice(0, 160) : null,
       phone: typeof r?.phone === 'string' && r.phone ? r.phone.slice(0, 30) : null,
       rating: typeof r?.rating === 'number' && r.rating > 0 ? r.rating : null,
-      hours: typeof r?.hours === 'string' && r.hours ? r.hours.slice(0, 60) : null,
+      hours: typeof r?.hours === 'string' && r.hours
+        ? r.hours.slice(0, 60)
+        : typeof r?.open_state === 'string' && r.open_state
+          ? r.open_state.slice(0, 60)
+          : null,
       website,
       thumbnail: typeof r?.thumbnail === 'string' && r.thumbnail ? r.thumbnail : null,
     });

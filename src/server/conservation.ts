@@ -48,41 +48,88 @@ function normalizeSpecies(species: string): string {
 
 function extractConservationStatus(payload: any, species: string): ConservationStatus {
   const organic: any[] = Array.isArray(payload?.organic_results) ? payload.organic_results : [];
-  const first = organic[0] || {};
 
-  const title = String(first?.title ?? '');
-  const snippet = String(first?.snippet ?? '');
-  const source = String(first?.source ?? '');
-  const url = String(first?.link ?? '');
+  // Key tokens for relevance verification — prevents generic listicles (e.g. "1701
+  // critically endangered species" tables) from falsely misclassifying common plants.
+  const speciesTokens = species
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, '')
+    .split(/\s+/)
+    .filter((tok) => tok.length >= 3);
 
-  // Extract conservation status from title/snippet
-  const statusMatch = (title + ' ' + snippet).match(/(endangered|vulnerable|near threatened|least concern|critically endangered|extinct|extinct in wild)/i);
-  const status = statusMatch ? statusMatch[1].toLowerCase() : null;
+  // Status regex prioritizing multi-word and specific phrases first:
+  // "critically endangered" before "endangered", "extinct in the wild" before "extinct".
+  const STATUS_PATTERN = /\b(critically\s+endangered|extinct\s+in\s+(?:the\s+)?wild|near\s+threatened|least\s+concern|data\s+deficient|extinct|endangered|vulnerable)\b/i;
+  const EXPLICIT_PATTERN = /(?:iucn(?:\s+red\s+list)?(?:\s+status)?|conservation\s+status|assessed\s+as|classified\s+as|categorized\s+as|listed\s+as|status\s*:\s*)\s*[:\-—]?\s*(critically\s+endangered|extinct\s+in\s+(?:the\s+)?wild|near\s+threatened|least\s+concern|data\s+deficient|extinct|endangered|vulnerable)/i;
 
-  // Check for protected/CITES mentions
-  const protectedMatch = (title + ' ' + snippet).match(/(protected|cites|appendix|listed|regulated)/i);
-  const protected_ = !!protectedMatch;
+  let bestMatch: ConservationStatus | null = null;
 
-  const citesMatch = (title + ' ' + snippet).match(/cites/i);
-  const citesListed = !!citesMatch;
+  for (const r of organic) {
+    const title = String(r?.title ?? '');
+    const snippet = String(r?.snippet ?? '');
+    const source = String(r?.source ?? '');
+    const url = String(r?.link ?? '');
+    const combined = `${title} ${snippet}`;
+    const combinedLower = combined.toLowerCase();
 
-  // Extract description
-  const descriptionMatch = snippet.match(/([^.!?]+[.!?])/);
-  const description = descriptionMatch ? descriptionMatch[1].slice(0, 200) : snippet.slice(0, 200) || null;
+    // 1. Relevance: result MUST reference the species genus or epithet.
+    const mentionsSpecies = speciesTokens.length === 0 || speciesTokens.some((tok) => combinedLower.includes(tok));
+    if (!mentionsSpecies) continue;
 
-  // Extract last updated if available
-  const dateMatch = snippet.match(/(\d{4}|\d{1,2}\/\d{1,2}\/\d{2,4})/);
-  const lastUpdated = dateMatch ? dateMatch[1] : null;
+    // 2. Reject generic multi-species listicles
+    if (/\b(?:1701|\d{3,})\s+critically\s+endangered\b/i.test(combined)) continue;
 
-  return {
+    // 3. Match conservation status
+    let status: string | null = null;
+    const explicit = combined.match(EXPLICIT_PATTERN);
+    if (explicit) {
+      status = explicit[1].toLowerCase().replace(/\s+/g, ' ');
+    } else {
+      const match = combined.match(STATUS_PATTERN);
+      if (match && /(?:iucn|red\s+list|conservation|cites|wild|threatened|species)/i.test(combined)) {
+        status = match[1].toLowerCase().replace(/\s+/g, ' ');
+      }
+    }
+
+    if (!status) continue;
+
+    // Check for protected/CITES mentions
+    const protectedMatch = combined.match(/(protected|cites|appendix|listed|regulated)/i);
+    const protected_ = !!protectedMatch;
+
+    const citesMatch = combined.match(/cites/i);
+    const citesListed = !!citesMatch;
+
+    // Extract description
+    const descriptionMatch = snippet.match(/([^.!?]+[.!?])/);
+    const description = descriptionMatch ? descriptionMatch[1].slice(0, 200) : snippet.slice(0, 200) || null;
+
+    // Extract last updated if available
+    const dateMatch = snippet.match(/(\d{4}|\d{1,2}\/\d{1,2}\/\d{2,4})/);
+    const lastUpdated = dateMatch ? dateMatch[1] : null;
+
+    bestMatch = {
+      species,
+      status,
+      protected: protected_,
+      citesListed,
+      description,
+      source,
+      url,
+      lastUpdated,
+    };
+    break;
+  }
+
+  return bestMatch ?? {
     species,
-    status,
-    protected: protected_,
-    citesListed,
-    description,
-    source,
-    url,
-    lastUpdated,
+    status: null,
+    protected: false,
+    citesListed: false,
+    description: null,
+    source: '',
+    url: '',
+    lastUpdated: null,
   };
 }
 

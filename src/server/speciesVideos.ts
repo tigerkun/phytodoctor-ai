@@ -49,17 +49,39 @@ function normalizeSpecies(species: string): string {
 }
 
 function extractVideos(payload: any): SpeciesVideo[] {
-  const raw: any[] = Array.isArray(payload?.video_results) ? payload.video_results : [];
+  const raw: any[] = Array.isArray(payload?.video_results)
+    ? payload.video_results
+    : Array.isArray(payload?.videos)
+      ? payload.videos
+      : Array.isArray(payload?.organic_results)
+        ? payload.organic_results
+        : [];
   const out: SpeciesVideo[] = [];
   for (const v of raw) {
     const title = typeof v?.title === 'string' ? v.title.trim() : '';
-    const url = typeof v?.link === 'string' ? v.link : '';
+    let url = typeof v?.link === 'string' ? v.link : typeof v?.url === 'string' ? v.url : '';
+    if (url.startsWith('/watch')) url = `https://www.youtube.com${url}`;
     if (!title || !/^https?:\/\//.test(url)) continue;
+
+    const thumbnail = typeof v?.thumbnail === 'string' && v.thumbnail
+      ? v.thumbnail
+      : typeof v?.thumbnail?.static === 'string' && v.thumbnail.static
+        ? v.thumbnail.static
+        : typeof v?.thumbnails?.[0]?.url === 'string' && v.thumbnails[0].url
+          ? v.thumbnails[0].url
+          : null;
+
+    const channel = typeof v?.channel === 'string' && v.channel
+      ? v.channel
+      : typeof v?.channel?.name === 'string' && v.channel.name
+        ? v.channel.name
+        : null;
+
     out.push({
       title: title.slice(0, 140),
       url,
-      thumbnail: typeof v?.thumbnail === 'string' && v.thumbnail ? v.thumbnail : null,
-      channel: typeof v?.channel?.name === 'string' && v.channel.name ? v.channel.name : null,
+      thumbnail,
+      channel,
       views: typeof v?.views === 'string' && v.views ? v.views : null,
       published: typeof v?.published_date === 'string' && v.published_date ? v.published_date : null,
       length: typeof v?.length === 'string' && v.length ? v.length : null,
@@ -93,11 +115,28 @@ export async function getSpeciesVideos(species: string, now: number = Date.now()
     };
   }
 
-  const payload = await serpApiSearch('youtube', {
-    q: `${key} houseplant care tips`,
+  // Build a query optimized for video tutorials:
+  // Short common names ("monstera", "pothos") need query expansion so YouTube
+  // returns tutorials rather than returning an empty video shelf.
+  const queryWords = key.split(/\s+/);
+  const videoQuery = queryWords.length === 1 && !key.includes('plant')
+    ? `${key} plant care guide`
+    : key.includes('care')
+      ? `${key} tips`
+      : `${key} houseplant care tips`;
+
+  let payload = await serpApiSearch('youtube', {
+    q: videoQuery,
   });
 
-  const videos = payload ? extractVideos(payload) : [];
+  let videos = payload ? extractVideos(payload) : [];
+  if (videos.length === 0 && queryWords.length === 1) {
+    payload = await serpApiSearch('youtube', {
+      q: `${key} plant care`,
+    });
+    if (payload) videos = extractVideos(payload);
+  }
+
   if (videos.length > 0) {
     cache.set(key, { videos, fetchedAt: now });
     return { videos, cached: false, fetchedAt: new Date(now).toISOString(), note: null };
