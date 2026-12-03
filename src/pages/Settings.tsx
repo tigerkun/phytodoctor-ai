@@ -296,10 +296,10 @@ export default function Settings() {
               </button>
             </div>
             <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-[#2b2118] dark:text-[#fdf8ed]">
-              Sanctuary Terminal Settings
+              Settings
             </h1>
             <p className="font-serif italic text-sm sm:text-base text-[#7c634c] dark:text-[#c4ae95] mt-1">
-              Terminal Preferences, Hardware Calibration, Device Storage &amp; Credentials
+              Display, accessibility, reminders, garden data sync, and account controls
             </p>
           </div>
 
@@ -333,7 +333,7 @@ export default function Settings() {
                     <h3 className="font-serif font-bold text-sm text-[#2e2117] dark:text-[#faebd7]">
                       Acoustic Harmonic Resonance
                     </h3>
-                    <p className="text-[10px] font-mono text-[#8a7258] dark:text-[#b6a087]">
+                    <p className="text-[10px] font-mono text-[#6f5941] dark:text-[#b6a087]">
                       Apothecary water drops, chimes &amp; discovery fanfares
                     </p>
                   </div>
@@ -357,7 +357,7 @@ export default function Settings() {
                     <h3 className="font-serif font-bold text-sm text-[#2e2117] dark:text-[#faebd7]">
                       Tactile Seal Impressions (Haptics)
                     </h3>
-                    <p className="text-[10px] font-mono text-[#8a7258] dark:text-[#b6a087]">
+                    <p className="text-[10px] font-mono text-[#6f5941] dark:text-[#b6a087]">
                       Mechanical vibrations on stamps, interactions &amp; seal presses
                     </p>
                   </div>
@@ -393,7 +393,7 @@ export default function Settings() {
                     <h3 className="font-serif font-bold text-sm text-[#2e2117] dark:text-[#faebd7]">
                       Consular Daily Telegrams
                     </h3>
-                    <p className="text-[10px] font-mono text-[#8a7258] dark:text-[#b6a087]">
+                    <p className="text-[10px] font-mono text-[#6f5941] dark:text-[#b6a087]">
                       Expedition alerts, streak reminders &amp; diurnal care dispatches
                     </p>
                   </div>
@@ -417,7 +417,7 @@ export default function Settings() {
                     <h3 className="font-serif font-bold text-sm text-[#2e2117] dark:text-[#faebd7]">
                       Weather Alert Delivery
                     </h3>
-                    <p className="text-[10px] font-mono text-[#8a7258] dark:text-[#b6a087]">
+                    <p className="text-[10px] font-mono text-[#6f5941] dark:text-[#b6a087]">
                       Push notifications to this terminal for watering &amp; microclimate shifts
                     </p>
                   </div>
@@ -437,7 +437,7 @@ export default function Settings() {
                     <h3 className="font-serif font-bold text-sm text-[#2e2117] dark:text-[#faebd7]">
                       Reminder Rhythm
                     </h3>
-                    <p className="text-[10px] font-mono text-[#8a7258] dark:text-[#b6a087]">
+                    <p className="text-[10px] font-mono text-[#6f5941] dark:text-[#b6a087]">
                       Watering, treatment &amp; check-in nudges while the garden is open
                     </p>
                   </div>
@@ -485,7 +485,7 @@ export default function Settings() {
                     </button>
                   ))}
                 </div>
-                <p className="text-[10px] font-mono text-[#8a7258] dark:text-[#b6a087] mt-2">
+                <p className="text-[10px] font-mono text-[#6f5941] dark:text-[#b6a087] mt-2">
                   Reminders that come due while it&apos;s quiet wait for your window — nothing is skipped.
                 </p>
 
@@ -497,7 +497,7 @@ export default function Settings() {
                       <h4 className="font-serif font-bold text-xs text-[#2e2117] dark:text-[#faebd7]">
                         Custom Reminder Window
                       </h4>
-                      <p className="text-[10px] font-mono text-[#8a7258] dark:text-[#b6a087]">
+                      <p className="text-[10px] font-mono text-[#6f5941] dark:text-[#b6a087]">
                         Nudges arrive only between the hours you set
                       </p>
                     </div>
@@ -564,7 +564,7 @@ export default function Settings() {
                 <h3 className="font-serif font-bold text-sm text-[#2e2117] dark:text-[#faebd7] mb-1">
                   Your Plant Profile
                 </h3>
-                <p className="text-[10px] font-mono text-[#8a7258] dark:text-[#b6a087] mb-3">
+                <p className="text-[10px] font-mono text-[#6f5941] dark:text-[#b6a087] mb-3">
                   Shapes the advice the garden gives you
                 </p>
                 <div className="space-y-2">
@@ -605,7 +605,7 @@ export default function Settings() {
                   <h3 className="font-serif font-bold text-sm text-[#2e2117] dark:text-[#faebd7]">
                     Your Data
                   </h3>
-                  <p className="text-[10px] font-mono text-[#8a7258] dark:text-[#b6a087]">
+                  <p className="text-[10px] font-mono text-[#6f5941] dark:text-[#b6a087]">
                     Export every record the garden holds, or restore a backup (best-effort — photos excluded)
                   </p>
                 </div>
@@ -650,7 +650,7 @@ export default function Settings() {
                     <h3 className="font-serif font-bold text-sm text-[#2e2117] dark:text-[#faebd7]">
                       Assistant Garden Context
                     </h3>
-                    <p className="text-[10px] font-mono text-[#8a7258] dark:text-[#b6a087]">
+                    <p className="text-[10px] font-mono text-[#6f5941] dark:text-[#b6a087]">
                       Shares plant names, health scores &amp; care schedule with the AI for personalized advice. Off = generic advice, nothing shared.
                     </p>
                   </div>
@@ -677,13 +677,13 @@ export default function Settings() {
                     <h3 className="font-serif font-bold text-sm text-[#2e2117] dark:text-[#faebd7]">
                       Weather Protection History
                     </h3>
-                    <p className="text-[10px] font-mono text-[#8a7258] dark:text-[#b6a087]">
+                    <p className="text-[10px] font-mono text-[#6f5941] dark:text-[#b6a087]">
                       Protections applied in the last {HISTORY_RETENTION_DAYS} days
                     </p>
                   </div>
                 </div>
                 {weatherHistory.length === 0 ? (
-                  <p className="text-[10px] font-mono text-[#8a7258] dark:text-[#b6a087]">
+                  <p className="text-[10px] font-mono text-[#6f5941] dark:text-[#b6a087]">
                     No weather protections applied in the last {HISTORY_RETENTION_DAYS} days.
                   </p>
                 ) : (
@@ -724,7 +724,7 @@ export default function Settings() {
                     <h3 className="font-serif font-bold text-sm text-[#2e2117] dark:text-[#faebd7]">
                       Reading Glass (Interface Text Scaling)
                     </h3>
-                    <p className="text-[10px] font-mono text-[#8a7258] dark:text-[#b6a087]">
+                    <p className="text-[10px] font-mono text-[#6f5941] dark:text-[#b6a087]">
                       Scales the whole typography system uniformly
                     </p>
                   </div>
@@ -738,7 +738,7 @@ export default function Settings() {
                       className={`min-h-11 rounded-xl border text-xs font-mono font-bold uppercase tracking-wider transition-colors ${
                         textSize === size
                           ? 'border-[#3d2a1c] bg-[#3d2a1c] text-[#f4e4c1] dark:border-[#c5a059] dark:bg-[#c5a059]/20 dark:text-[#f4e4c1]'
-                          : 'border-[#d8ccb8] text-[#8a7258] hover:border-[#c5a059] dark:border-[#423528] dark:text-[#b6a087] dark:hover:border-[#c5a059]'
+                          : 'border-[#d8ccb8] text-[#6f5941] hover:border-[#c5a059] dark:border-[#423528] dark:text-[#b6a087] dark:hover:border-[#c5a059]'
                       }`}
                     >
                       {size === 'extra-large' ? 'Extra' : size.charAt(0).toUpperCase() + size.slice(1)}
@@ -757,7 +757,7 @@ export default function Settings() {
                     <h3 className="font-serif font-bold text-sm text-[#2e2117] dark:text-[#faebd7]">
                       Garden Motion &amp; Animation
                     </h3>
-                    <p className="text-[10px] font-mono text-[#8a7258] dark:text-[#b6a087]">
+                    <p className="text-[10px] font-mono text-[#6f5941] dark:text-[#b6a087]">
                       Calms ambient particle drift and reveals — Auto respects system preferences
                     </p>
                   </div>
@@ -771,7 +771,7 @@ export default function Settings() {
                       className={`min-h-11 rounded-xl border text-xs font-mono font-bold uppercase tracking-wider transition-colors ${
                         motionPreference === preference
                           ? 'border-[#3d2a1c] bg-[#3d2a1c] text-[#f4e4c1] dark:border-[#c5a059] dark:bg-[#c5a059]/20 dark:text-[#f4e4c1]'
-                          : 'border-[#d8ccb8] text-[#8a7258] hover:border-[#c5a059] dark:border-[#423528] dark:text-[#b6a087] dark:hover:border-[#c5a059]'
+                          : 'border-[#d8ccb8] text-[#6f5941] hover:border-[#c5a059] dark:border-[#423528] dark:text-[#b6a087] dark:hover:border-[#c5a059]'
                       }`}
                     >
                       {preference === 'auto' ? 'Auto' : preference === 'reduced' ? 'Reduced' : 'Full'}
@@ -837,10 +837,10 @@ export default function Settings() {
               <div className="p-4 bg-[#faf4e6]/90 dark:bg-[#251e18]/90 rounded-2xl border border-[#d8ccb8] dark:border-[#423528] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div>
                   <h3 className="font-serif font-bold text-sm text-[#2e2117] dark:text-[#faebd7]">
-                    Vault Synchronization
+                    Sync garden data
                   </h3>
-                  <p className="text-[10px] font-mono text-[#8a7258] dark:text-[#b6a087]">
-                    Uplink local IndexedDB specimen records and seed ledger to Supabase cloud
+                  <p className="text-[10px] font-mono text-[#6f5941] dark:text-[#b6a087]">
+                    Back up your device&apos;s plants, check-ins, and seed balance to your cloud account
                   </p>
                 </div>
                 <button
@@ -849,18 +849,18 @@ export default function Settings() {
                   className="min-h-[44px] py-2.5 px-4 bg-[#2e4a34] hover:bg-[#395c41] text-[#f4eee1] rounded-xl font-mono text-xs font-bold uppercase tracking-wider flex items-center gap-2 transition-colors shrink-0 disabled:opacity-50"
                 >
                   <CloudUp size={14} />
-                  <span>{syncing ? 'Uplinking…' : 'Sync Local Ledger'}</span>
+                  <span>{syncing ? 'Syncing…' : 'Sync garden data'}</span>
                 </button>
               </div>
             </div>
           </section>
 
-          {/* SECTION 5: ACCOUNT & CREDENTIALS */}
-          <section className="passport-visa-folio rounded-3xl p-6 sm:p-8 relative">
+          {/* SECTION 5: DEVICE DATA RESET & ACCOUNT SESSION */}
+          <section className="passport-visa-folio rounded-3xl p-6 sm:p-8 relative space-y-4">
             <div className="flex items-center gap-2 mb-6 pb-3 border-b border-[#c5a059]/30">
               <LogOut size={18} className="text-[#8b2500] dark:text-[#f48a60]" />
               <h2 className="font-serif text-xl font-bold text-[#2e2117] dark:text-[#fbf7ee]">
-                Sanctuary Credentials &amp; Session
+                Device Data &amp; Account Session
               </h2>
             </div>
 
@@ -869,10 +869,10 @@ export default function Settings() {
             <div className="p-4 bg-red-950/5 dark:bg-red-950/20 rounded-2xl border border-red-800/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <div className="min-w-0">
                 <h3 className="font-serif font-bold text-sm text-red-900 dark:text-red-300">
-                  Start Fresh
+                  Start Fresh (Clear Device Garden)
                 </h3>
                 <p className="text-[10px] font-mono text-red-700/80 dark:text-red-400/80">
-                  Clears this device&apos;s garden — plants, check-ins, cards, XP, seeds.
+                  Clears this device&apos;s garden only — plants, check-ins, cards, XP, seeds. Does NOT delete your account.
                   Cloud-synced plants return on the next sync; purchases and photos are kept.
                 </p>
               </div>
@@ -885,13 +885,13 @@ export default function Settings() {
               </button>
             </div>
 
-            <div className="p-4 bg-red-950/5 dark:bg-red-950/20 rounded-2xl border border-red-800/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div className="p-4 bg-[#faf4e6]/90 dark:bg-[#251e18]/90 rounded-2xl border border-[#d8ccb8] dark:border-[#423528] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <div>
-                <h3 className="font-serif font-bold text-sm text-red-900 dark:text-red-300">
-                  Surrender Guild Passport
+                <h3 className="font-serif font-bold text-sm text-[#2e2117] dark:text-[#faebd7]">
+                  Sign Out of Account
                 </h3>
-                <p className="text-[10px] font-mono text-red-700/80 dark:text-red-400/80">
-                  Clears local session tokens and signs out of this botanical workstation
+                <p className="text-[10px] font-mono text-[#6f5941] dark:text-[#b6a087]">
+                  Signs out of your session on this browser without deleting your garden data
                 </p>
               </div>
               <button
@@ -930,7 +930,7 @@ export default function Settings() {
               plants return on the next sync — delete them from the cloud first
               if you want them gone for good.
             </p>
-            <p className="text-[10px] font-mono text-[#8a7258] dark:text-[#b6a087] mb-3">
+            <p className="text-[10px] font-mono text-[#6f5941] dark:text-[#b6a087] mb-3">
               ⚠️ This cannot be undone from this device. Download a backup first if you might want your data back.
             </p>
             <div className="flex gap-3 justify-end mb-3">
@@ -943,7 +943,7 @@ export default function Settings() {
                 {exporting ? 'Preparing…' : 'Download backup first'}
               </button>
             </div>
-            <p className="text-[10px] font-mono text-[#8a7258] dark:text-[#b6a087] mb-5">
+            <p className="text-[10px] font-mono text-[#6f5941] dark:text-[#b6a087] mb-5">
               Full account deletion remains a support contact — see Help.
             </p>
             <div className="flex gap-3 justify-end">

@@ -143,8 +143,8 @@ export default function GardenDashboard({ plants, weather }: {
           <Sprout size={20} className="shrink-0" aria-hidden="true" />
           <div className="min-w-0">
             <p className="font-serif font-bold text-sm truncate">{summary.headline}</p>
-            <p className="text-[10px] font-mono uppercase tracking-widest opacity-70">
-              {tasks.length} task{tasks.length === 1 ? '' : 's'} today · tap for the queue
+            <p className="text-[11px] font-mono tracking-wide opacity-80">
+              Avg across {summary.totalPlants} plant{summary.totalPlants === 1 ? '' : 's'} from latest check-ins · {tasks.length} task{tasks.length === 1 ? '' : 's'} today · tap for queue
             </p>
           </div>
         </div>

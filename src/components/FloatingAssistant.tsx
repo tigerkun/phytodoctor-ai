@@ -354,7 +354,8 @@ export default function FloatingAssistant() {
         whileHover={{ scale: 1.05 }}
         whileTap={{ scale: 0.95 }}
         onClick={() => setIsOpen(!isOpen)}
-        aria-label={isOpen ? 'Close assistant' : 'Open assistant'}
+        aria-label={isOpen ? 'Close Gardener AI chat' : 'Open Gardener AI chat'}
+        title={isOpen ? 'Close Gardener AI' : 'Ask Gardener AI'}
         className="w-14 h-14 bg-moss text-white rounded-full shadow-2xl flex items-center justify-center relative border-2 border-white/20"
       >
         <AnimatePresence mode="wait">

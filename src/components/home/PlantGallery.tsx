@@ -139,8 +139,17 @@ export function PlantGallery({ plants, onSelectPlant }: PlantGalleryProps) {
                 variants={cardVariants}
                 whileHover={!shouldDisableAnimations ? { y: -8 } : {}}
                 whileTap={!shouldDisableAnimations ? { scale: 0.98 } : {}}
+                role="button"
+                tabIndex={0}
+                aria-label={`Open ${plant.nickname || plant.species} details`}
                 onClick={() => onSelectPlant(plant)}
-                className="cursor-pointer group"
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    onSelectPlant(plant);
+                  }
+                }}
+                className="cursor-pointer group rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--moss)] focus-visible:ring-offset-2"
               >
                 <div
                   className="rounded-2xl overflow-hidden oiled-teak-frame transition-all duration-300 hover:shadow-xl h-full flex flex-col relative"

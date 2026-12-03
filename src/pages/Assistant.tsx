@@ -240,6 +240,7 @@ export default function Assistant() {
     }
   };
 
+  const [lastFailedPrompt, setLastFailedPrompt] = useState<string | null>(null);
   const handleSend = async (textToSend?: string) => {
     const raw = (textToSend || input).trim();
     if (!raw || loading) return;
@@ -251,6 +252,7 @@ export default function Assistant() {
 
     triggerHaptic('medium');
     playAudio('chime');
+    setLastFailedPrompt(null);
 
     const userMessage: Message = { role: 'user', content: messageText };
     const updatedMessages = [...messages, userMessage];
@@ -269,9 +271,10 @@ export default function Assistant() {
       // failure (a poisoned history, a rejected payload) was indistinguishable
       // from a transient network blip.
       console.error('[Assistant] Botanist inquiry failed:', err);
+      setLastFailedPrompt(messageText);
       setMessages(prev => [...prev, {
         role: 'model',
-        content: "I am having difficulty retrieving botanical pathology records right now. Please try transmitting your inquiry again in a moment."
+        content: "Couldn't respond right now — please check your connection and retry."
       }]);
     } finally {
       setLoading(false);
@@ -279,7 +282,11 @@ export default function Assistant() {
   };
 
   const handleClearChat = () => {
+    if (messages.length > 1 && !window.confirm('Clear this chat history from this device? Any replies you saved to Field Notes will stay safe.')) {
+      return;
+    }
     triggerHaptic('medium');
+    setLastFailedPrompt(null);
     setMessages([DEFAULT_WELCOME_MESSAGE]);
     setSavedNotes({});
     try {
@@ -288,7 +295,7 @@ export default function Assistant() {
     } catch {
       // ignore
     }
-    info("Correspondence desk transcript cleared.");
+    info("Chat cleared on this device. Saved Field Notes were kept.");
   };
 
   // File Chief Botanist directive into Dexie Plant Notes
@@ -383,13 +390,13 @@ export default function Assistant() {
             </button>
             <div>
               <p className="text-[9px] font-black uppercase tracking-[0.28em] text-moss dark:text-[#8fb58f]">
-                Correspondence Bureau
+                Plant Care Assistant
               </p>
               <h1 className="text-2xl sm:text-3xl font-serif font-bold text-[#1f2f21] dark:text-[#e4ede4] tracking-tight">
-                Chief Botanist's Study
+                Gardener AI
               </h1>
               <p className="text-xs text-text-stone font-medium">
-                Telegram correspondence desk · pathology, soil chemistry &amp; care directives
+                Ask about plant symptoms, watering, soil, light, or pests
               </p>
             </div>
           </div>
@@ -445,32 +452,33 @@ export default function Assistant() {
               </div>
               <div>
                 <h3 className="font-serif font-bold text-sm sm:text-base leading-tight tracking-wide text-[#fdf8ed]">
-                  Chief Master Botanist
+                  Gardener AI
                 </h3>
                 <p className="text-[10px] uppercase font-mono font-bold tracking-widest text-[#9ec49e] opacity-90">
-                  Royal Botanic Observatory Dispatch · Verified
+                  Plant care, diagnosis &amp; soil advice
                 </p>
               </div>
             </div>
 
             <div className="flex items-center gap-3">
-              {/* Circular Postal Franking Stamp */}
+              {/* Decorative Postal Stamp */}
               <div 
                 className="tactile-postal-stamp flex shrink-0" 
-                aria-label="Kew Station Botanic Dispatch Verified Postmark"
+                aria-hidden="true"
               >
-                <span className="leading-none text-[5.5px] tracking-wider opacity-85">KEW STATION</span>
-                <span className="font-mono text-[6.5px] font-black my-0.5 tracking-wider">BOTANIC DISPATCH</span>
-                <span className="text-[6px] tracking-tight font-extrabold leading-none">★ VERIFIED ★</span>
-                <span className="text-[5px] mt-0.5 opacity-75 font-mono">EST. 1840</span>
+                <span className="leading-none text-[5.5px] tracking-wider opacity-85">GARDENER AI</span>
+                <span className="font-mono text-[6.5px] font-black my-0.5 tracking-wider">BOTANIC DESK</span>
+                <span className="text-[6px] tracking-tight font-extrabold leading-none">★ AI ADVICE ★</span>
+                <span className="text-[5px] mt-0.5 opacity-75 font-mono">CARE GUIDE</span>
               </div>
 
               <button
                 onClick={handleClearChat}
                 className="min-h-[44px] px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-[#f4ecd8] transition-all text-xs font-semibold flex items-center gap-1.5 border border-white/15 active:scale-95"
-                title="Clear correspondence desk"
+                title="Clear chat history on this device (keeps saved Field Notes)"
+                aria-label="Clear chat"
               >
-                <RefreshCw size={13} /> Clear
+                <RefreshCw size={13} aria-hidden="true" /> Clear chat
               </button>
             </div>
           </div>
@@ -557,21 +565,35 @@ export default function Assistant() {
                 initial={{ opacity: 0, y: 6 }} 
                 animate={{ opacity: 1, y: 0 }} 
                 className="flex gap-3"
+                role="status"
+                aria-live="polite"
               >
                 <div className="w-8 h-8 rounded-lg bg-[#2b4c34] border border-[#4a7255] text-[#f4ecd8] flex items-center justify-center shrink-0 shadow-sm">
-                  <Loader2 className="animate-spin" size={15} />
+                  <Loader2 className="animate-spin" size={15} aria-hidden="true" />
                 </div>
                 <div className="observatory-letter p-4 rounded-md flex items-center gap-3">
-                  <div className="flex gap-1.5 items-center">
+                  <div className="flex gap-1.5 items-center" aria-hidden="true">
                     <span className="w-2 h-2 bg-moss rounded-full animate-bounce [animation-delay:-0.3s]" />
                     <span className="w-2 h-2 bg-moss rounded-full animate-bounce [animation-delay:-0.15s]" />
                     <span className="w-2 h-2 bg-moss rounded-full animate-bounce" />
                   </div>
                   <span className="text-xs text-[#55402c] dark:text-[#c7dac7] font-mono">
-                    Telegraph key active · consulting botanical archives...
+                    Thinking… checking plant care notes
                   </span>
                 </div>
               </motion.div>
+            )}
+
+            {lastFailedPrompt && !loading && (
+              <div className="flex justify-start pl-11">
+                <button
+                  type="button"
+                  onClick={() => handleSend(lastFailedPrompt)}
+                  className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#c17f59]/15 hover:bg-[#c17f59]/25 border border-[#c17f59]/40 text-xs font-semibold text-[#fdf8ed]"
+                >
+                  <RefreshCw size={13} aria-hidden="true" /> Couldn&apos;t respond — Retry
+                </button>
+              </div>
             )}
           </div>
 
@@ -616,33 +638,36 @@ export default function Assistant() {
             <form onSubmit={(e) => { e.preventDefault(); handleSend(); }} className="relative flex items-center gap-2">
               <input
                 type="text"
-                aria-label="Message the garden assistant"
+                aria-label="Message Gardener AI"
                 value={input}
                 onChange={(e) => setInput(e.target.value.slice(0, MAX_MESSAGE_CHARS))}
-                placeholder="Transmit inquiry on plant symptoms, watering, chemistry, light, or pests..."
+                placeholder={isListening ? 'Listening… speak now or tap mic to stop' : 'Ask about plant symptoms, watering, soil, light, or pests…'}
                 className="flex-grow pl-4 pr-24 py-3 bg-[#fbf8f1] dark:bg-[#1c241e] border border-[#a89476]/50 dark:border-[#38533e] rounded-xl text-xs sm:text-sm text-text-bark dark:text-[#f0f6f0] placeholder:text-text-muted focus:outline-none focus:border-[#d4af37] focus:ring-2 focus:ring-[#d4af37]/20 transition-all shadow-inner"
               />
               
-              {/* Vintage Brass Telegraph Microphone Key */}
+              {/* Voice Input Toggle */}
               <button
                 type="button"
                 onClick={handleMicClick}
+                aria-pressed={isListening}
+                aria-label={isListening ? 'Stop voice recording' : 'Start voice recording'}
                 className={`absolute right-[54px] top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center telegraph-key-mic ${
                   isListening ? 'is-listening' : ''
                 }`}
-                title={isListening ? "Listening... click to end dictation" : "Voice Dictation (Vintage Telegraph Mic)"}
+                title={isListening ? 'Listening… tap to stop recording' : 'Start voice recording'}
               >
-                <Mic size={15} />
+                <Mic size={15} aria-hidden="true" />
               </button>
 
-              {/* Vintage Brass Telegraph Send Key */}
+              {/* Send Message Button */}
               <button
                 type="submit"
                 disabled={loading || !input.trim()}
+                aria-label="Send message"
                 className="w-11 h-11 shrink-0 telegraph-key-send flex items-center justify-center disabled:opacity-40 disabled:pointer-events-none active:scale-95"
-                title="Transmit Dispatch (Send)"
+                title="Send message"
               >
-                <Send size={16} />
+                <Send size={16} aria-hidden="true" />
               </button>
             </form>
           </div>

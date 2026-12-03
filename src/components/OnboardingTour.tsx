@@ -237,6 +237,14 @@ export default function OnboardingTour() {
                   Back
                 </button>
                 <div className="flex items-center gap-2">
+                  {stepIndex === 0 && (
+                    <button
+                      onClick={() => goToStep('/lab')}
+                      className="inline-flex items-center justify-center min-h-[44px] px-3 py-2.5 rounded-lg text-sm text-[#5A9E6F] hover:bg-[#5A9E6F]/10 transition-colors"
+                    >
+                      Quick start: Scan plant
+                    </button>
+                  )}
                   {step.cta && (
                     <button
                       onClick={() => goToStep(step.cta!.to)}

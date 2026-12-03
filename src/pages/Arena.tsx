@@ -177,7 +177,7 @@ export default function Arena() {
 
       <div className="max-w-4xl mx-auto px-4 sm:px-6 py-12 sm:py-20">
         <header className="text-center mb-10">
-          <span className="inline-flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.3em] text-[#8c7355] mb-4">
+          <span className="inline-flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.3em] text-[#735d42] mb-4">
             <Swords size={13} aria-hidden="true" />
             Care-Off Arena
           </span>
@@ -189,6 +189,9 @@ export default function Arena() {
             specimens, the streak you have kept, the check-ins you have logged and
             the species you have found. No dice, no luck. Care well and you climb.
           </p>
+          <p className="text-xs text-[#7d6751] dark:text-[#a6927d] max-w-lg mx-auto mt-2">
+            Rivals are automated care benchmarks — not other players. {isPro ? 'Pro: unlimited attempts.' : `${WEEKLY_FREE_DUELS} free attempts per week (resets Sunday).`}
+          </p>
         </header>
 
         {/* ── Your standing ─────────────────────────────────────────── */}
@@ -196,12 +199,12 @@ export default function Arena() {
           aria-label="Your arena standing"
           className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-8"
         >
-          <Stat label="Care score" value={String(score)} icon={<Shield size={15} />} />
+          <Stat label="Your care score" value={String(score)} icon={<Shield size={15} />} />
           <Stat label="Duels won" value={String(record.wins)} icon={<Trophy size={15} />} />
-          <Stat label="Best score" value={String(record.best)} icon={<Sparkles size={15} />} />
+          <Stat label="Best recorded" value={String(record.best)} icon={<Sparkles size={15} />} />
           <Stat
-            label="Duels left"
-            value={isPro ? '∞' : String(duelsLeft)}
+            label="Attempts left (wk)"
+            value={isPro ? '∞' : `${duelsLeft}/${WEEKLY_FREE_DUELS}`}
             icon={<Clock size={15} />}
           />
         </section>
@@ -234,9 +237,9 @@ export default function Arena() {
               </p>
 
               <div className="flex items-center justify-center gap-6 sm:gap-10 mb-6">
-                <ScorePlate label="You" score={result.score} highlight={result.outcome === 'win'} />
-                <span className="font-serif text-2xl text-[#8c7355]" aria-hidden="true">vs</span>
-                <ScorePlate label="Rival" score={result.rival.threshold} highlight={result.outcome === 'loss'} />
+                <ScorePlate label="Your care score" score={result.score} highlight={result.outcome === 'win'} />
+                <span className="font-serif text-2xl text-[#735d42]" aria-hidden="true">vs</span>
+                <ScorePlate label="Benchmark target" score={result.rival.threshold} highlight={result.outcome === 'loss'} />
               </div>
 
               {result.outcome === 'win' ? (
@@ -274,7 +277,7 @@ export default function Arena() {
           ) : (
             <div className="text-center">
               <div className="text-6xl mb-4" aria-hidden="true">{currentRival.emoji}</div>
-              <p className="text-[10px] font-mono uppercase tracking-[0.25em] text-[#8c7355] mb-2">
+              <p className="text-[10px] font-mono uppercase tracking-[0.25em] text-[#735d42] mb-2">
                 Next challenge
               </p>
               <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#2e2117] dark:text-[#f4eee1] mb-2">
@@ -285,9 +288,9 @@ export default function Arena() {
               </p>
 
               <div className="flex items-center justify-center gap-6 sm:gap-10 mb-8">
-                <ScorePlate label="You" score={score} highlight />
-                <span className="font-serif text-2xl text-[#8c7355]" aria-hidden="true">vs</span>
-                <ScorePlate label="Rival" score={currentRival.threshold} />
+                <ScorePlate label="Your care score" score={score} highlight />
+                <span className="font-serif text-2xl text-[#735d42]" aria-hidden="true">vs</span>
+                <ScorePlate label="Benchmark target" score={currentRival.threshold} />
               </div>
 
               {score === 0 ? (
@@ -316,7 +319,7 @@ export default function Arena() {
                     <Lock size={15} aria-hidden="true" />
                     You have used all {WEEKLY_FREE_DUELS} duels this week.
                   </p>
-                  <p className="text-xs text-[#8c7355] max-w-sm">
+                  <p className="text-xs text-[#735d42] max-w-sm">
                     They reset on Sunday. Pro Keepers duel as often as they like.
                   </p>
                   <button
@@ -373,8 +376,8 @@ export default function Arena() {
                     <p className="font-mono text-sm font-bold text-[#2e2117] dark:text-[#f4eee1]">
                       {r.threshold}
                     </p>
-                    <p className="text-[9px] font-mono uppercase tracking-widest text-[#8c7355]">
-                      {beaten ? 'Beaten' : isNext ? 'Next' : 'Locked'}
+                    <p className="text-[10px] font-mono uppercase tracking-wider text-[#735d42]">
+                      {beaten ? 'Beaten' : isNext ? 'Next challenge' : `Score ${r.threshold}+ to unlock`}
                     </p>
                   </div>
                 </li>
@@ -414,7 +417,7 @@ export default function Arena() {
                     <span className={`text-xs font-bold uppercase tracking-wider shrink-0 ${colour}`}>
                       {outcome}
                     </span>
-                    <span className="font-mono text-xs text-[#8c7355] shrink-0 w-8 text-right">
+                    <span className="font-mono text-xs text-[#735d42] shrink-0 w-8 text-right">
                       {d.score}
                     </span>
                   </li>
@@ -422,7 +425,7 @@ export default function Arena() {
               })}
             </ul>
             {record.total > 8 && (
-              <p className="text-center text-xs text-[#8c7355] mt-3">
+              <p className="text-center text-xs text-[#735d42] mt-3">
                 Showing the 8 most recent of {record.total} duels.
               </p>
             )}
@@ -435,7 +438,7 @@ export default function Arena() {
           />
         )}
 
-        <p className="text-center text-xs text-[#8c7355] max-w-lg mx-auto leading-relaxed">
+        <p className="text-center text-xs text-[#735d42] max-w-lg mx-auto leading-relaxed">
           Rivals are care benchmarks, not other players — this arena measures you
           against what diligent care is worth, and keeps your record on this
           device. {isPro ? 'Pro Keeper: unlimited duels.' : `Free Keepers get ${WEEKLY_FREE_DUELS} duels a week.`}
@@ -450,7 +453,7 @@ function Stat({ label, value, icon }: { label: string; value: string; icon: Reac
     <div className="bg-[#fbf9f4] dark:bg-[#1a1f22] rounded-2xl border-2 border-[#e3d8c4] dark:border-[#2f3639] p-4 text-center">
       <div className="flex items-center justify-center gap-1.5 text-[#8c7234] mb-1.5">
         {icon}
-        <span className="text-[8px] font-mono uppercase tracking-widest text-[#8c765c]">
+        <span className="text-[8px] font-mono uppercase tracking-widest text-[#735d42]">
           {label}
         </span>
       </div>
@@ -464,12 +467,12 @@ function ScorePlate({ label, score, highlight }: { label: string; score: number;
     <div className="text-center">
       <p
         className={`font-serif text-5xl font-black ${
-          highlight ? 'text-[#244b2f] dark:text-[#9fc48a]' : 'text-[#8c7355]'
+          highlight ? 'text-[#244b2f] dark:text-[#9fc48a]' : 'text-[#735d42]'
         }`}
       >
         {score}
       </p>
-      <p className="text-[9px] font-mono uppercase tracking-widest text-[#8c765c] mt-1">{label}</p>
+      <p className="text-[9px] font-mono uppercase tracking-widest text-[#735d42] mt-1">{label}</p>
     </div>
   );
 }

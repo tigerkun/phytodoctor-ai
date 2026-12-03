@@ -602,15 +602,15 @@ export default function Clinic() {
               <span className="text-[#5f7161] dark:text-[#9caf88] font-bold">Dispensary</span>
             </div>
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#5f7161]/15 text-[#5f7161] dark:text-[#9caf88] border border-[#5f7161]/25 text-[9px] font-black uppercase tracking-widest font-mono">
-                <Leaf size={11} /> Botanical Sanatorium & Herbal Dispensary
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#5f7161]/15 text-[#5f7161] dark:text-[#9caf88] border border-[#5f7161]/25 text-[10px] font-black uppercase tracking-widest font-mono">
+                <Leaf size={11} aria-hidden="true" /> Plant Health Clinic
               </span>
               <span className="text-[10px] font-mono uppercase text-[var(--text-stone)]">
-                Form Rx-Triage
+                Visual checkup &amp; care plan
               </span>
             </div>
             <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[var(--text-bark)] mt-1 tracking-tight">
-              Clinical Plant Dispensary
+              Plant Health Clinic
             </h1>
           </div>
 
@@ -730,34 +730,37 @@ export default function Clinic() {
                         onClick={() => fileInputRef.current?.click()}
                         className="w-full py-4 px-6 bg-[var(--text-bark)] hover:bg-[#5f7161] text-white font-black uppercase tracking-widest text-xs rounded-2xl shadow-xl transition-all active:scale-[0.98] flex items-center justify-center gap-2.5 min-h-[48px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5f7161]"
                       >
-                        <Camera size={16} />
-                        Mount & Diagnose Specimen
+                        <Camera size={16} aria-hidden="true" />
+                        Upload photo to check plant
                       </button>
 
-                      <div className="mt-4 flex items-center justify-center gap-2 text-[11px] text-[var(--text-stone)] font-mono">
-                        <Sprout size={13} className="text-[#5f7161]" />
-                        <span>Awarded: +150 Botanical Growth Points</span>
+                      <p className="mt-3 text-xs text-[var(--text-stone)] leading-snug">
+                        Photos are analyzed for this checkup and only saved to your garden if you choose to save them.
+                      </p>
+                      <div className="mt-2 flex items-center justify-center gap-1.5 text-[11px] text-[var(--text-stone)]/80 font-mono">
+                        <Sprout size={12} className="text-[#5f7161]" aria-hidden="true" />
+                        <span>Includes +150 XP &amp; Seeds upon diagnosis</span>
                       </div>
                     </div>
 
                     <div className="mt-10 grid grid-cols-1 sm:grid-cols-3 gap-3 w-full border-t border-[#b89542]/20 pt-6 text-left">
                       <div className="p-3.5 rounded-xl bg-black/5 dark:bg-white/5 border border-[var(--border-light)]">
                         <span className="text-[10px] font-black uppercase tracking-wider text-[#785a1a] dark:text-[#caa651] block font-mono">
-                          I. Chlorosis Scan
+                          1. Leaf color &amp; vigor
                         </span>
-                        <p className="text-xs text-[var(--text-stone)] mt-1">Leaf tone & photosynthetic vigor</p>
+                        <p className="text-xs text-[var(--text-stone)] mt-1">Checks yellowing, spots, and pigment loss</p>
                       </div>
                       <div className="p-3.5 rounded-xl bg-black/5 dark:bg-white/5 border border-[var(--border-light)]">
                         <span className="text-[10px] font-black uppercase tracking-wider text-[#785a1a] dark:text-[#caa651] block font-mono">
-                          II. Turgor Pressure
+                          2. Hydration &amp; firmness
                         </span>
-                        <p className="text-xs text-[var(--text-stone)] mt-1">Cellular hydration & transpiration</p>
+                        <p className="text-xs text-[var(--text-stone)] mt-1">Assesses wilting, dryness, and leaf curl</p>
                       </div>
                       <div className="p-3.5 rounded-xl bg-black/5 dark:bg-white/5 border border-[var(--border-light)]">
                         <span className="text-[10px] font-black uppercase tracking-wider text-[#785a1a] dark:text-[#caa651] block font-mono">
-                          III. Hazard Triage
+                          3. Pest &amp; isolation check
                         </span>
-                        <p className="text-xs text-[var(--text-stone)] mt-1">Automatic quarantine routing</p>
+                        <p className="text-xs text-[var(--text-stone)] mt-1">Flags contagious pests needing separation</p>
                       </div>
                     </div>
                   </div>

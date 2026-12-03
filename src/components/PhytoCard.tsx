@@ -26,8 +26,16 @@ export default function PhytoCard({ card, onClick, className = '' }: Props) {
 
   return (
     <div 
+      role={onClick ? 'button' : undefined}
+      tabIndex={onClick ? 0 : undefined}
       onClick={onClick}
-      className={`card-interactive relative w-full aspect-[2/3] rounded-[2.5rem] border shadow-2xl p-6 flex flex-col justify-between overflow-hidden cursor-pointer ${rarityColors[card.rarity]} ${className}`}
+      onKeyDown={onClick ? (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onClick();
+        }
+      } : undefined}
+      className={`card-interactive relative w-full aspect-[2/3] rounded-[2.5rem] border shadow-2xl p-6 flex flex-col justify-between overflow-hidden ${onClick ? 'cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-moss' : ''} ${rarityColors[card.rarity]} ${className}`}
       id={`phytocard-${card.id}`}
     >
       {/* Holographic Overlay for high rarity */}

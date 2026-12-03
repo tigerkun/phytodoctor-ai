@@ -845,17 +845,20 @@ export default function BotanicalLab() {
         {activeTab === 'dex' && (
           <div className="grid grid-cols-1 gap-8 relative">
             <div className="dissection-board flex flex-col items-center justify-center min-h-[420px] p-4 sm:p-8 rounded-3xl relative overflow-hidden border border-[#3d6b4a]/25 dark:border-[#8fb58f]/20 shadow-md">
-              {/* Dissection Bench Calibration Scale Header */}
-              <div className="w-full flex items-center justify-between pb-3 mb-6 border-b border-[#3d6b4a]/15 dark:border-[#8fb58f]/15 text-[9px] font-mono uppercase tracking-[0.2em] text-[#3d6b4a] dark:text-[#8fb58f]">
-                <div className="flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-[#b89552] border border-[#7a602f] shadow-xs" />
-                  <span>1mm BOTANICAL COORDINATE GRID · BENCH № 02</span>
+              {/* Collapsible Microscope Details — kept secondary so scan actions stay front and center */}
+              <details className="w-full pb-3 mb-6 border-b border-[#3d6b4a]/15 dark:border-[#8fb58f]/15 text-[10px] font-mono text-[#3d6b4a] dark:text-[#8fb58f]">
+                <summary className="cursor-pointer select-none uppercase tracking-[0.16em] list-none flex items-center justify-between">
+                  <span className="inline-flex items-center gap-2">
+                    <span className="w-2 h-2 rounded-full bg-[#b89552] border border-[#7a602f] shadow-xs" aria-hidden="true" />
+                    <span>Supported: JPG, PNG, WebP (up to 10 MB)</span>
+                  </span>
+                  <span className="underline underline-offset-2 opacity-80">Advanced details</span>
+                </summary>
+                <div className="mt-2 pt-2 border-t border-[#3d6b4a]/10 flex flex-wrap items-center justify-between gap-2 text-[10px] uppercase tracking-[0.16em] opacity-80">
+                  <span>1mm Botanical Coordinate Grid · Bench № 02</span>
+                  <span>Objective: {magnification.toUpperCase()} · Optic Axis: Calibrated</span>
                 </div>
-                <div className="hidden sm:flex items-center gap-3">
-                  <span>OBJECTIVE: {magnification.toUpperCase()}</span>
-                  <span>OPTIC AXIS: CALIBRATED</span>
-                </div>
-              </div>
+              </details>
 
               <AnimatePresence mode="wait">
                 {!dexImage && !dexScanError && (
@@ -867,28 +870,30 @@ export default function BotanicalLab() {
                     className="flex flex-col items-center text-center w-full max-w-md relative z-10 px-2 sm:px-6"
                   >
                     {/* Scan Mode Switcher */}
-                    <div className="mb-6 flex p-1 bg-bg-secondary border border-border-light rounded-2xl gap-1.5 shadow-xs w-full max-w-sm">
+                    <div className="mb-3 flex p-1 bg-bg-secondary border border-border-light rounded-2xl gap-1.5 shadow-xs w-full max-w-md">
                       <button
                         type="button"
                         onClick={() => setScanMode('consult')}
-                        className={`min-h-[44px] flex-1 py-2 px-3 rounded-xl text-[10px] sm:text-xs font-black uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 ${
+                        className={`min-h-[44px] flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-all flex flex-col items-center justify-center gap-0.5 ${
                           scanMode === 'consult'
                             ? 'bg-moss-deep text-white shadow-md'
                             : 'text-text-stone hover:text-text-bark hover:bg-bg-tertiary'
                         }`}
                       >
-                        🔬 Scan & Consult AI
+                        <span>🔬 Get AI care advice</span>
+                        <span className={`text-[10px] font-normal ${scanMode === 'consult' ? 'text-white/80' : 'text-text-muted'}`}>Scan &amp; Consult AI (no save)</span>
                       </button>
                       <button
                         type="button"
                         onClick={() => setScanMode('index')}
-                        className={`min-h-[44px] flex-1 py-2 px-3 rounded-xl text-[10px] sm:text-xs font-black uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 ${
+                        className={`min-h-[44px] flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-all flex flex-col items-center justify-center gap-0.5 ${
                           scanMode === 'index'
                             ? 'bg-moss-deep text-white shadow-md'
                             : 'text-text-stone hover:text-text-bark hover:bg-bg-tertiary'
                         }`}
                       >
-                        📚 Scan & Index
+                        <span>📚 Save to collection</span>
+                        <span className={`text-[10px] font-normal ${scanMode === 'index' ? 'text-white/80' : 'text-text-muted'}`}>Scan &amp; Index Specimen</span>
                       </button>
                     </div>
 
@@ -1028,21 +1033,25 @@ export default function BotanicalLab() {
                     </div>
 
                     <h2 className="text-2xl sm:text-3xl font-serif font-black text-text-bark tracking-tight">
-                      {scanMode === 'consult' ? 'Scan & Consult AI' : 'Scan & Index Specimen'}
+                      {scanMode === 'consult' ? 'Identify a plant or diagnose a problem' : 'Save this specimen to your collection'}
                     </h2>
-                    <p className="text-xs sm:text-sm text-text-stone mt-2 mb-6 max-w-xs leading-relaxed">
+                    <p className="text-xs sm:text-sm text-text-stone mt-2 mb-5 max-w-sm leading-relaxed">
                       {scanMode === 'consult'
-                        ? 'Snapshot any plant to analyze health & ask AI questions without adding it to your collection.'
-                        : 'Snapshot any plant to analyze health and index it directly into your Sanctuary Registry database.'}
+                        ? 'Upload or photograph a leaf to identify the plant and get AI care advice without adding it to your garden.'
+                        : 'Upload or photograph a leaf to diagnose health and save the plant directly to your collection.'}
                     </p>
 
                     <button
                       onClick={() => fileInputRef.current?.click()}
                       disabled={uploading}
-                      className="px-6 sm:px-8 py-3 sm:py-3.5 min-h-[44px] bg-moss-deep hover:bg-moss text-white font-black uppercase tracking-widest text-[10px] sm:text-xs rounded-xl shadow-lg hover:shadow-xl transition-all active:scale-95 duration-200 font-mono flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="px-6 sm:px-8 py-3 sm:py-3.5 min-h-[44px] bg-moss-deep hover:bg-moss text-white font-bold tracking-wide text-xs sm:text-sm rounded-xl shadow-lg hover:shadow-xl transition-all active:scale-95 duration-200 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
                     >
-                      {scanMode === 'consult' ? '🔬 Open Optical Aperture' : '📚 Load Specimen Slide'}
+                      <Camera size={16} aria-hidden="true" />
+                      <span>{scanMode === 'consult' ? 'Choose photo or take a picture' : 'Choose photo to scan & save'}</span>
                     </button>
+                    <p className="text-[11px] text-text-muted mt-3 max-w-xs leading-snug">
+                      Photos are sent to AI for plant identification. {scanMode === 'consult' ? 'Nothing is saved to your account unless you save it.' : 'Results and photo are saved to your garden.'}
+                    </p>
                   </motion.div>
                 )}
 
@@ -1439,7 +1448,7 @@ export default function BotanicalLab() {
                               }}
                               className="min-h-[44px] flex-1 py-3 bg-moss-deep hover:bg-moss text-white font-black uppercase tracking-widest text-xs rounded-xl transition-all shadow-md flex items-center justify-center gap-1.5 active:scale-95 font-mono"
                             >
-                              🔬 View Specimen in Sanctuary <ArrowRight size={12} />
+                              🔬 View in collection <ArrowRight size={12} />
                             </button>
                           ) : scanMode === 'consult' ? (
                             <button
@@ -1447,7 +1456,7 @@ export default function BotanicalLab() {
                               disabled={isUplinkingPhoto}
                               className="min-h-[44px] flex-1 py-3 bg-gold/20 hover:bg-gold/30 text-text-bark border border-gold/40 font-black uppercase tracking-widest text-xs rounded-xl transition-all shadow-sm flex items-center justify-center gap-1.5 active:scale-95 font-mono disabled:opacity-50"
                             >
-                              {isUplinkingPhoto ? 'Uplinking photo to vault...' : '📥 Index to Sanctuary'}
+                              {isUplinkingPhoto ? 'Saving to collection…' : '📥 Save to my collection'}
                             </button>
                           ) : null}
 
@@ -1461,7 +1470,7 @@ export default function BotanicalLab() {
                             }}
                             className="min-h-[44px] flex-1 py-3 bg-bg-secondary hover:bg-bg-tertiary text-text-bark border border-border-medium font-black uppercase tracking-widest text-xs rounded-xl transition-all shadow-sm flex items-center justify-center gap-1.5 active:scale-95 font-mono"
                           >
-                            💬 Consult Assistant
+                            💬 Get AI care advice
                           </button>
                         </div>
                         </>
@@ -1706,8 +1715,17 @@ export default function BotanicalLab() {
               {/* Add New Genus Slot Card */}
               <motion.div
                 whileHover={{ scale: 0.98 }}
+                role="button"
+                tabIndex={0}
+                aria-label="Add new plant specimen slot"
                 onClick={handleAddNewSlot}
-                className="specimen-glass-slide rounded-3xl border-2 border-dashed border-moss/30 hover:border-moss/60 cursor-pointer p-6 flex flex-col items-center justify-center min-h-[480px] text-moss/70 hover:text-moss transition-all shadow-xs"
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    handleAddNewSlot();
+                  }
+                }}
+                className="specimen-glass-slide rounded-3xl border-2 border-dashed border-moss/30 hover:border-moss/60 cursor-pointer p-6 flex flex-col items-center justify-center min-h-[480px] text-moss/70 hover:text-moss transition-all shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-moss"
               >
                 <div className="ivory-tape-header px-4 py-1.5 rounded-full border border-[#e5dcba] dark:border-[#8fb58f]/25 text-[9px] font-mono uppercase tracking-widest text-[#7a602f] dark:text-[#d4af37] font-bold mb-6">
                   UNREGISTERED SLIDE SLOT

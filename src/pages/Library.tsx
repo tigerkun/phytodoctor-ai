@@ -668,20 +668,19 @@ export default function Library() {
           className="flex flex-col xl:flex-row justify-between items-start xl:items-end gap-6 sm:gap-8 mast"
         >
           <div className="max-w-[620px] flex-grow min-w-0">
-            <div className="flex items-center gap-2 mb-2">
+            <div className="flex items-center gap-2 mb-2 flex-wrap">
               <span className="text-[10px] font-mono font-bold uppercase tracking-[0.25em] text-[#8c6d46] dark:text-[#caa651] block">
-                Naturalist's Guild Codex · Herbarium Stacks
+                Naturalist&apos;s Guild Codex · Field notes &amp; pathology
               </span>
-              <span className="px-2 py-0.5 rounded text-[8px] font-mono font-bold tracking-wider bg-[#8c6d46]/10 dark:bg-[#caa651]/15 text-[#8c6d46] dark:text-[#caa651] border border-[#8c7355]/30">
+              <span className="px-2 py-0.5 rounded text-[9px] font-mono font-bold tracking-wider bg-[#8c6d46]/10 dark:bg-[#caa651]/15 text-[#8c6d46] dark:text-[#caa651] border border-[#8c7355]/30">
                 Two-Page Open Folio
               </span>
             </div>
-            <h1 className="font-serif text-3xl sm:text-5xl font-semibold mb-3 leading-tight text-text-bark flex items-baseline">
-              <span className="illuminated-drop-cap text-4xl sm:text-6xl mr-2">F</span>
-              <span>ield notes &amp; <em className="italic text-moss">pathology</em></span>
+            <h1 className="font-serif text-3xl sm:text-5xl font-semibold mb-3 leading-tight text-text-bark">
+              Plant &amp; disease <em className="italic text-moss">guide</em>
             </h1>
             <p className="text-sm sm:text-base text-text-stone leading-relaxed max-w-2xl font-serif">
-              Bound plates of species, pests, and protocols — a double-page reading room codex, not a dashboard.
+              Illustrated care profiles, common pests, and disease treatments. Open any card to read and mark it studied.
             </p>
           </div>
 
@@ -919,12 +918,13 @@ export default function Library() {
                 href={item.link}
                 target="_blank"
                 rel="noreferrer"
+                aria-label={`Open external article: ${item.title} (opens external site)`}
                 // Inline text link that measured 17px tall: min-h makes the
                 // box a real 44px target and the negative margin keeps it
                 // from disturbing the card row it sits on.
                 className="-my-3 inline-flex items-center min-h-[44px] gap-1.5 py-3 text-[10px] font-mono font-bold uppercase tracking-widest text-moss hover:text-moss-dark"
               >
-                Open Record <ExternalLink size={11} aria-hidden="true" />
+                Open Record (external) <ExternalLink size={11} aria-hidden="true" />
               </a>
             )}
           />
@@ -950,8 +950,11 @@ export default function Library() {
               jumps to a random plate from the full codex — filters reset so
               the jump always has somewhere to land. */}
           <div className="ml-auto flex items-center gap-2">
-            <span className="text-[9px] font-mono uppercase tracking-widest text-text-stone">
-              {studiedPlates.size}/{PHYTO_NOTES.length} studied
+            <span
+              className="text-[10px] font-mono uppercase tracking-wider text-text-stone"
+              title="Open any guide plate below to count it as studied (saved on this device)"
+            >
+              {studiedPlates.size}/{PHYTO_NOTES.length} studied · saved locally
             </span>
             <button
               type="button"
@@ -1067,12 +1070,12 @@ export default function Library() {
             </div>
             <div className="space-y-1">
               <h3 className="font-serif text-lg font-bold text-text-bark">
-                No Folio Plates Found
+                No matching entries
               </h3>
               <p className="text-xs text-text-stone leading-relaxed font-serif">
                 {search
-                  ? `No botanical specimens matched "${search}" in the active codex filter.`
-                  : 'No records available in this section.'}
+                  ? `No matching entries for "${search}". Try another plant, symptom, or pest.`
+                  : 'No matching entries in this category. Try another plant, symptom, or pest.'}
               </p>
             </div>
             <button

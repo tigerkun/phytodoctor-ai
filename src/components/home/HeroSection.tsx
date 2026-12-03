@@ -17,6 +17,7 @@ interface HeroSectionProps {
   totalPlants: number;
   plantIndex?: number;
   weather?: any;
+  isDemo?: boolean;
   /** Days between waterings for this specimen; the Water tool uses it to
    *  schedule the next reminder. */
   wateringIntervalDays?: number | null;
@@ -37,6 +38,7 @@ export function HeroSection({
   totalPlants,
   plantIndex = 0,
   weather,
+  isDemo = false,
   wateringIntervalDays,
   milestones,
   onAddPlant
@@ -218,6 +220,7 @@ export function HeroSection({
 
               {/* Engraved Brass Barometer / Score Ring */}
               <motion.div
+                title={`Health score from your latest check-in (${lastAnalyzed || 'recent'})`}
                 className="absolute bottom-5 right-5 w-26 h-26 rounded-full brass-bezel flex flex-col items-center justify-center backdrop-blur-md text-center cursor-default z-20 p-1"
                 animate={!shouldDisableAnimations ? {
                   boxShadow: [
@@ -274,6 +277,11 @@ export function HeroSection({
                     <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-sm zinc-stake font-serif tracking-widest text-[10px] uppercase font-bold shadow-xs">
                       Specimen no. 0{plantIndex + 1}
                     </span>
+                    {isDemo && (
+                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30 text-[10px] font-mono font-bold uppercase tracking-wider">
+                        Demo sample
+                      </span>
+                    )}
                     {/* h1: with a garden, the featured specimen is what this
                         page is about. */}
                     <h1
@@ -360,17 +368,15 @@ export function HeroSection({
             <p className="mt-1 text-sm text-text-stone">{greeting.detail}</p>
             <dl className="mt-6 grid grid-cols-2 border-t border-border-light">
               {[
-                // An em dash, not a plausible number. These used to read 28°C and
-                // 62% whenever no place was chosen, which is Delhi's July in a
-                // stat tile — indistinguishable from a real reading.
-                { label: 'Temperature', value: weather?.temp != null ? `${Math.round(weather.temp)}°C` : '—' },
-                { label: 'Humidity', value: weather?.humidity != null ? `${Math.round(weather.humidity)}%` : '—' },
+                { label: 'Temperature', value: weather?.temp != null ? `${Math.round(weather.temp)}°C` : 'Not set', hint: weather?.temp == null ? 'Set city above' : undefined },
+                { label: 'Humidity', value: weather?.humidity != null ? `${Math.round(weather.humidity)}%` : 'Not set', hint: weather?.humidity == null ? 'Set city above' : undefined },
                 { label: 'Plants', value: totalPlants.toString() },
                 { label: 'Current streak', value: `${profile?.currentStreak || 0}d` }
               ].map((stat) => (
                 <div key={stat.label} className="border-b border-border-light py-4 odd:pr-4 even:pl-4 even:border-l">
                   <dt className="text-xs text-text-stone">{stat.label}</dt>
                   <dd className="mt-1 text-lg font-semibold tabular-nums text-text-bark">{stat.value}</dd>
+                  {stat.hint && <dd className="text-[11px] text-text-muted mt-0.5">{stat.hint}</dd>}
                 </div>
               ))}
             </dl>
@@ -381,7 +387,7 @@ export function HeroSection({
             onClick={onAddPlant}
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
-            aria-label="Add a new plant to your garden"
+            aria-label="Add plant"
             className="w-full min-h-11 py-3 rounded-[var(--radius-sm)] font-semibold text-white transition-colors flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--moss)] focus-visible:ring-offset-2 active:scale-[0.99]"
             style={{
               background: 'var(--moss-deep)',
@@ -391,7 +397,7 @@ export function HeroSection({
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.7, duration: 0.4 }}
           >
-            <span>Add a Plant</span>
+            <span>Add plant</span>
           </motion.button>
         </motion.div>
       </div>

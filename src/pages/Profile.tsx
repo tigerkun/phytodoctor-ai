@@ -354,10 +354,10 @@ export default function Profile() {
               <span>Societas Botanica Regalis · Folio Civitatis</span>
             </div>
             <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-[#2b2118] dark:text-[#fdf8ed]">
-              The Guild Master&apos;s Field Passport
+              Profile
             </h1>
             <p className="font-serif italic text-sm sm:text-base text-[#7c634c] dark:text-[#c4ae95] mt-1">
-              Official Fellowship Ledger, Consular Visa Registrations & Sanctuary Accreditation
+              The Guild Master&apos;s Field Passport · Fellowship Ledger &amp; Sanctuary Summary
             </p>
           </div>
 
@@ -375,7 +375,7 @@ export default function Profile() {
             </button>
 
             <div className="px-3 py-2 bg-[#faf6ec] dark:bg-[#201a14] rounded-xl border border-[#d8cbba] dark:border-[#3f3223] text-center shadow-xs">
-              <p className="text-[9px] font-mono uppercase tracking-widest text-[#8c7459] dark:text-[#bba388]">Official Folio</p>
+              <p className="text-[9px] font-mono uppercase tracking-widest text-[#705a42] dark:text-[#bba388]">Official Folio</p>
               <p className="font-mono text-xs font-bold text-[#3b2816] dark:text-[#ebd6b2]">{folioSerial}</p>
             </div>
           </div>
@@ -667,46 +667,46 @@ export default function Profile() {
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
                 <div className="p-3.5 bg-[#faf4e6]/90 dark:bg-[#251e18]/90 rounded-2xl border border-[#d8ccb8] dark:border-[#423528]">
                   <div className="flex items-center justify-between mb-1">
-                    <span className="text-[8px] font-mono uppercase tracking-widest text-[#8c7459] dark:text-[#baa489]">Discovered</span>
+                    <span className="text-[10px] font-mono uppercase tracking-wider text-[#705a42] dark:text-[#baa489]">Species found</span>
                     <Leaf size={13} className="text-[#3c6b44] dark:text-[#79cb91]" />
                   </div>
                   <p className="font-serif text-xl font-black text-[#2e2117] dark:text-[#faebd7]">
                     {discoveredSpeciesList.length}
                   </p>
-                  <p className="text-[9px] font-mono text-[#7d6751] dark:text-[#a6927d]">Registered Flora</p>
+                  <p className="text-[10px] font-mono text-[#7d6751] dark:text-[#a6927d]">Unique types scanned</p>
                 </div>
 
                 <div className="p-3.5 bg-[#faf4e6]/90 dark:bg-[#251e18]/90 rounded-2xl border border-[#d8ccb8] dark:border-[#423528]">
                   <div className="flex items-center justify-between mb-1">
-                    <span className="text-[8px] font-mono uppercase tracking-widest text-[#8c7459] dark:text-[#baa489]">Herbarium</span>
+                    <span className="text-[10px] font-mono uppercase tracking-wider text-[#705a42] dark:text-[#baa489]">Saved plants</span>
                     <BookOpen size={13} className="text-[#c5a059]" />
                   </div>
                   <p className="font-serif text-xl font-black text-[#2e2117] dark:text-[#faebd7]">
                     {cards.length}
                   </p>
-                  <p className="text-[9px] font-mono text-[#7d6751] dark:text-[#a6927d]">Living Specimen</p>
+                  <p className="text-[10px] font-mono text-[#7d6751] dark:text-[#a6927d]">Active cards in Vault</p>
                 </div>
 
                 <div className="p-3.5 bg-[#faf4e6]/90 dark:bg-[#251e18]/90 rounded-2xl border border-[#d8ccb8] dark:border-[#423528]">
                   <div className="flex items-center justify-between mb-1">
-                    <span className="text-[8px] font-mono uppercase tracking-widest text-[#8c7459] dark:text-[#baa489]">Care Patrols</span>
+                    <span className="text-[10px] font-mono uppercase tracking-wider text-[#705a42] dark:text-[#baa489]">Check-ins</span>
                     <ShieldCheck size={13} className="text-[#1e3a5f] dark:text-[#82b5ed]" />
                   </div>
                   <p className="font-serif text-xl font-black text-[#2e2117] dark:text-[#faebd7]">
                     {checkins.length}
                   </p>
-                  <p className="text-[9px] font-mono text-[#7d6751] dark:text-[#a6927d]">Visas Recorded</p>
+                  <p className="text-[10px] font-mono text-[#7d6751] dark:text-[#a6927d]">Care logs recorded</p>
                 </div>
 
                 <div className="p-3.5 bg-[#faf4e6]/90 dark:bg-[#251e18]/90 rounded-2xl border border-[#d8ccb8] dark:border-[#423528]">
                   <div className="flex items-center justify-between mb-1">
-                    <span className="text-[8px] font-mono uppercase tracking-widest text-[#8c7459] dark:text-[#baa489]">Avg Frank</span>
+                    <span className="text-[10px] font-mono uppercase tracking-wider text-[#705a42] dark:text-[#baa489]">Avg health</span>
                     <Star size={13} className="text-[#b85323] dark:text-[#f48a60]" />
                   </div>
                   <p className="font-serif text-xl font-black text-[#2e2117] dark:text-[#faebd7]">
                     {avgFrankScore > 0 ? `${avgFrankScore}%` : '—'}
                   </p>
-                  <p className="text-[9px] font-mono text-[#7d6751] dark:text-[#a6927d]">Diagnostic Health</p>
+                  <p className="text-[10px] font-mono text-[#7d6751] dark:text-[#a6927d]">{avgFrankScore > 0 ? 'Across saved plants' : 'Scan a plant first'}</p>
                 </div>
               </div>
 
@@ -719,7 +719,7 @@ export default function Profile() {
                       Discovered Species Registry
                     </h4>
                   </div>
-                  <span className="text-[9px] font-mono text-[#8c7459] dark:text-[#baa489] uppercase tracking-wider">
+                  <span className="text-[9px] font-mono text-[#705a42] dark:text-[#baa489] uppercase tracking-wider">
                     {discoveredSpeciesList.length} Authenticated
                   </span>
                 </div>
@@ -763,7 +763,7 @@ export default function Profile() {
                       Specimen Archival Tiers
                     </h4>
                   </div>
-                  <span className="text-[9px] font-mono text-[#8c7459] dark:text-[#baa489] uppercase tracking-wider">
+                  <span className="text-[9px] font-mono text-[#705a42] dark:text-[#baa489] uppercase tracking-wider">
                     Living Herbarium Rarity
                   </span>
                 </div>
@@ -837,7 +837,7 @@ export default function Profile() {
                 <div className="p-5 rounded-2xl bg-[#faf4e6]/90 dark:bg-[#251e18]/90 border border-[#d8ccb8] dark:border-[#423528] space-y-3">
                   <div className="flex items-center justify-between">
                     <div>
-                      <span className="text-[9px] font-mono uppercase tracking-widest text-[#8c7459] dark:text-[#baa489]">
+                      <span className="text-[9px] font-mono uppercase tracking-widest text-[#705a42] dark:text-[#baa489]">
                         Level {progression.currentLevel}
                       </span>
                       <h4 className="font-serif text-xl font-black text-[#2e2117] dark:text-[#faebd7]">
@@ -848,7 +848,7 @@ export default function Profile() {
                       <span className="text-xl font-black text-[#3c6b44] dark:text-[#79cb91]">
                         {progression.totalXP}
                       </span>
-                      <span className="text-[9px] block uppercase text-[#8c7459] dark:text-[#baa489]">Total XP</span>
+                      <span className="text-[9px] block uppercase text-[#705a42] dark:text-[#baa489]">Total XP</span>
                     </div>
                   </div>
 
@@ -931,7 +931,7 @@ export default function Profile() {
                     Consular Distinctions & Seals
                   </h3>
                 </div>
-                <span className="text-[10px] font-mono uppercase tracking-widest text-[#8c7459] dark:text-[#baa489]">
+                <span className="text-[10px] font-mono uppercase tracking-widest text-[#705a42] dark:text-[#baa489]">
                   {badges.filter(b => b.unlocked).length} / {badges.length} Sealed
                 </span>
               </div>
@@ -1124,7 +1124,7 @@ function StatFrankStamp({
   return (
     <div className="p-4 rounded-2xl bg-[#faf6ec] dark:bg-[#1f1914] border border-[#dcd1be] dark:border-[#3d3326] shadow-xs flex flex-col justify-between transition-transform hover:-translate-y-0.5">
       <div className="flex items-center justify-between mb-2">
-        <span className="text-[8px] font-mono uppercase tracking-widest text-[#8c7459] dark:text-[#baa489]">
+        <span className="text-[8px] font-mono uppercase tracking-widest text-[#705a42] dark:text-[#baa489]">
           {label}
         </span>
         {icon}

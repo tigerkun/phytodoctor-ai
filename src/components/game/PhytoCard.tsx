@@ -90,8 +90,16 @@ const PhytoCard: React.FC<Props> = ({ card, plant, activeTheme, activeFlair, siz
 
   return (
     <div
+      role={interactive && onClick ? 'button' : undefined}
+      tabIndex={interactive && onClick ? 0 : undefined}
       onClick={interactive ? onClick : undefined}
-      className={`relative rounded-2xl flex flex-col p-3 text-garden-earth select-none shadow-2xl ${interactive ? 'card-interactive cursor-pointer' : ''} ${sizeClasses[size]} ${appliedFrameStyle} ${appliedThemeStyle} ${animate === 'levelup' ? 'phyto-card-levelup' : ''}`}
+      onKeyDown={interactive && onClick ? (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onClick();
+        }
+      } : undefined}
+      className={`relative rounded-2xl flex flex-col p-3 text-garden-earth select-none shadow-2xl ${interactive ? 'card-interactive cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-moss' : ''} ${sizeClasses[size]} ${appliedFrameStyle} ${appliedThemeStyle} ${animate === 'levelup' ? 'phyto-card-levelup' : ''}`}
       style={{ perspective: '1000px' }}
     >
       {/* Rarity Effects */}

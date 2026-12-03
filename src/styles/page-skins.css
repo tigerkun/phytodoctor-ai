@@ -748,10 +748,10 @@
 .dissection-board {
   background-color: #f7faf6;
   background-image:
-    linear-gradient(to right, rgba(61, 107, 74, 0.08) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(61, 107, 74, 0.08) 1px, transparent 1px),
-    linear-gradient(to right, rgba(61, 107, 74, 0.18) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(61, 107, 74, 0.18) 1px, transparent 1px);
+    linear-gradient(to right, rgba(61, 107, 74, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(61, 107, 74, 0.035) 1px, transparent 1px),
+    linear-gradient(to right, rgba(61, 107, 74, 0.075) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(61, 107, 74, 0.075) 1px, transparent 1px);
   background-size: 8px 8px, 8px 8px, 40px 40px, 40px 40px;
   box-shadow:
     inset 0 0 0 1px rgba(61, 107, 74, 0.22),
@@ -761,10 +761,10 @@
 :root[data-theme="night"] .dissection-board {
   background-color: #131a15;
   background-image:
-    linear-gradient(to right, rgba(143, 181, 143, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(143, 181, 143, 0.05) 1px, transparent 1px),
-    linear-gradient(to right, rgba(143, 181, 143, 0.14) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(143, 181, 143, 0.14) 1px, transparent 1px);
+    linear-gradient(to right, rgba(143, 181, 143, 0.025) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(143, 181, 143, 0.025) 1px, transparent 1px),
+    linear-gradient(to right, rgba(143, 181, 143, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(143, 181, 143, 0.06) 1px, transparent 1px);
   box-shadow:
     inset 0 0 0 1px rgba(143, 181, 143, 0.18),
     0 8px 24px rgba(0, 0, 0, 0.4);

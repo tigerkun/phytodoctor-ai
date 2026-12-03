@@ -49,8 +49,17 @@ export default function SanctuaryHub() {
           variants={cardVariants}
           whileHover={{ y: -6, scale: 1.01 }}
           transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-          className="flex-grow md:w-[58%] rounded-[2rem] oiled-teak-frame p-8 flex flex-col justify-between relative overflow-hidden group cursor-pointer shadow-xs hover:shadow-lg transition-shadow duration-300"
+          role="button"
+          tabIndex={0}
+          aria-label="Open Plant Placement and Climate Check"
+          className="flex-grow md:w-[58%] rounded-[2rem] oiled-teak-frame p-8 flex flex-col justify-between relative overflow-hidden group cursor-pointer shadow-xs hover:shadow-lg transition-shadow duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--moss)] focus-visible:ring-offset-2"
           onClick={() => transitionTo('/collection', 'Sim Lab')}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              transitionTo('/collection', 'Sim Lab');
+            }
+          }}
         >
           {/* Top Teak Molding Slat */}
           <div className="h-1.5 w-full bg-gradient-to-r from-[#4d321d] via-[#785333] to-[#4d321d] opacity-80 absolute top-0 left-0" />
@@ -109,8 +118,17 @@ export default function SanctuaryHub() {
           variants={cardVariants}
           whileHover={{ y: -6, scale: 1.01 }}
           transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-          className="flex-grow md:w-[42%] rounded-[2rem] oiled-teak-frame p-8 flex flex-col justify-between relative overflow-hidden group cursor-pointer shadow-xs hover:shadow-lg transition-shadow duration-300"
+          role="button"
+          tabIndex={0}
+          aria-label="Open Gardener AI Assistant"
+          className="flex-grow md:w-[42%] rounded-[2rem] oiled-teak-frame p-8 flex flex-col justify-between relative overflow-hidden group cursor-pointer shadow-xs hover:shadow-lg transition-shadow duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--moss)] focus-visible:ring-offset-2"
           onClick={() => transitionTo('/assistant', 'AI Assistant')}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              transitionTo('/assistant', 'AI Assistant');
+            }
+          }}
         >
           {/* Top Teak Molding Slat */}
           <div className="h-1.5 w-full bg-gradient-to-r from-[#4d321d] via-[#785333] to-[#4d321d] opacity-80 absolute top-0 left-0" />

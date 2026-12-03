@@ -55,7 +55,7 @@ export function Sidebar() {
             <span className="font-serif text-xl font-bold tracking-tight text-text-bark dark:text-[#FAF7F2] block leading-tight">
               PhytoDoctor
             </span>
-            <span className="text-[9px] font-mono tracking-widest uppercase text-moss font-bold block mt-0.5">
+            <span className="text-xs font-mono tracking-wider uppercase text-moss font-bold block mt-0.5">
               Botanical AI Clinic
             </span>
           </div>
@@ -78,8 +78,8 @@ export function Sidebar() {
       {/* Main Navigation Destinations */}
       <div className="flex-1 px-3 py-4 flex flex-col gap-6">
         <div>
-          <span className="text-[10px] font-mono uppercase font-bold tracking-widest text-text-muted px-3 block mb-2">
-            Sanctuary Stacks
+          <span className="text-xs font-mono uppercase font-bold tracking-wider text-text-muted px-3 block mb-2">
+            Explore
           </span>
           <nav aria-label="Sidebar Primary" className="flex flex-col gap-1">
             {NAV_DESTINATIONS.map((item) => {
@@ -119,8 +119,8 @@ export function Sidebar() {
 
         {/* Clinical Services */}
         <div>
-          <span className="text-[10px] font-mono uppercase font-bold tracking-widest text-text-muted px-3 block mb-2">
-            Clinical Desks
+          <span className="text-xs font-mono uppercase font-bold tracking-wider text-text-muted px-3 block mb-2">
+            Care &amp; Advice
           </span>
           <nav aria-label="Sidebar Secondary" className="flex flex-col gap-1">
             <NavLink
@@ -168,14 +168,14 @@ export function Sidebar() {
       {/* User Status & Seed Balance Card */}
       <div className="p-4 mx-3 mb-3 rounded-xl border border-border-light bg-black/5 dark:bg-white/5 flex flex-col gap-2">
         <div className="flex items-center justify-between text-xs font-mono">
-          <span className="text-text-muted uppercase text-[9px] font-bold tracking-wider">Sanctuary Vault</span>
-          <span className="text-[10px] font-bold text-moss capitalize">{experienceLevel}</span>
+          <span className="text-text-muted uppercase text-xs font-bold tracking-wider">Garden Wallet</span>
+          <span className="text-xs font-bold text-moss capitalize">{experienceLevel}</span>
         </div>
         <div className="flex items-center justify-between">
           <span className="font-serif font-bold text-lg text-text-bark dark:text-[#FAF7F2] truncate">
             {username}
           </span>
-          <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-moss/10 text-moss border border-moss/20 text-xs font-mono font-bold shrink-0">
+          <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-moss/10 text-moss border border-moss/20 text-xs font-mono font-bold shrink-0" title="Seeds earned from plant care">
             <Coins size={12} className="text-moss" aria-hidden="true" />
             <span>{seedCount}</span>
           </div>
@@ -187,7 +187,7 @@ export function Sidebar() {
         <NavLink
           to="/profile"
           aria-label="Open profile"
-          className={({ isActive }) => `flex items-center gap-1.5 px-2 py-1.5 rounded-lg hover:bg-black/5 dark:hover:bg-white/5 hover:text-text-bark dark:hover:text-[#FAF7F2] text-xs font-medium transition-colors ${isActive ? 'bg-moss/10 text-moss font-bold' : ''}`}
+          className={({ isActive }) => `flex items-center gap-1.5 min-h-[44px] px-2.5 py-2 rounded-lg hover:bg-black/5 dark:hover:bg-white/5 hover:text-text-bark dark:hover:text-[#FAF7F2] text-xs font-medium transition-colors ${isActive ? 'bg-moss/10 text-moss font-bold' : ''}`}
         >
           <User size={15} aria-hidden="true" />
           <span>Profile</span>
@@ -196,7 +196,7 @@ export function Sidebar() {
         <NavLink
           to="/settings"
           aria-label="Open settings"
-          className={({ isActive }) => `flex items-center gap-1.5 px-2 py-1.5 rounded-lg hover:bg-black/5 dark:hover:bg-white/5 hover:text-text-bark dark:hover:text-[#FAF7F2] text-xs font-medium transition-colors ${isActive ? 'bg-moss/10 text-moss font-bold' : ''}`}
+          className={({ isActive }) => `flex items-center gap-1.5 min-h-[44px] px-2.5 py-2 rounded-lg hover:bg-black/5 dark:hover:bg-white/5 hover:text-text-bark dark:hover:text-[#FAF7F2] text-xs font-medium transition-colors ${isActive ? 'bg-moss/10 text-moss font-bold' : ''}`}
         >
           <Sliders size={15} aria-hidden="true" />
           <span>Settings</span>
@@ -206,10 +206,11 @@ export function Sidebar() {
           type="button"
           onClick={toggleTheme}
           aria-label={theme === 'day' ? 'Switch to night theme' : 'Switch to day theme'}
-          title={isAutomatic ? 'Theme: Auto mode' : 'Theme: Manual mode'}
-          className="w-8 h-8 grid place-items-center rounded-lg hover:bg-black/5 dark:hover:bg-white/5 hover:text-text-bark dark:hover:text-[#FAF7F2] transition-colors shrink-0"
+          title={isAutomatic ? 'Theme: Auto (click to switch)' : 'Theme: Manual (click to switch)'}
+          className="min-h-[44px] px-2.5 inline-flex items-center gap-1 rounded-lg hover:bg-black/5 dark:hover:bg-white/5 hover:text-text-bark dark:hover:text-[#FAF7F2] text-xs font-medium transition-colors shrink-0"
         >
           {theme === 'day' ? <Moon size={15} aria-hidden="true" /> : <Sun size={15} aria-hidden="true" />}
+          <span>{theme === 'day' ? 'Night' : 'Day'}</span>
         </button>
       </div>
     </aside>

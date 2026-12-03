@@ -354,8 +354,17 @@ export function GardenCoach({ selectedPlant, weather, onRefreshProfile }: Garden
           {/* Card 2: Market Recommendations */}
           <motion.div
             whileHover={!shouldDisableAnimations ? { y: -4, scale: 1.01 } : {}}
+            role="button"
+            tabIndex={0}
+            aria-label="Visit Garden Market"
             onClick={() => transitionTo('/market', 'Garden Market')}
-            className={`p-6 rounded-3xl oiled-teak-frame flex flex-col justify-between cursor-pointer relative overflow-hidden group shadow-xs hover:shadow-md ${folio === 'apothecary' ? '' : 'hidden lg:flex'}`}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                transitionTo('/market', 'Garden Market');
+              }
+            }}
+            className={`p-6 rounded-3xl oiled-teak-frame flex flex-col justify-between cursor-pointer relative overflow-hidden group shadow-xs hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--moss)] focus-visible:ring-offset-2 ${folio === 'apothecary' ? '' : 'hidden lg:flex'}`}
           >
             {/* Shimmer Border Overlay */}
             {!shouldDisableAnimations && (
@@ -481,8 +490,17 @@ export function GardenCoach({ selectedPlant, weather, onRefreshProfile }: Garden
           <motion.div
             variants={coachCardVariants}
             whileHover={!shouldDisableAnimations ? { y: -4 } : {}}
+            role="button"
+            tabIndex={0}
+            aria-label="Turn folio page for next botanical tip"
             onClick={rotateTrivia}
-            className={`p-6 rounded-3xl oiled-teak-frame flex flex-col justify-between cursor-pointer group shadow-xs ${folio === 'lore' ? '' : 'hidden lg:flex'}`}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                rotateTrivia();
+              }
+            }}
+            className={`p-6 rounded-3xl oiled-teak-frame flex flex-col justify-between cursor-pointer group shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--moss)] focus-visible:ring-offset-2 ${folio === 'lore' ? '' : 'hidden lg:flex'}`}
           >
             <div>
               <Lightbulb size={20} className="mb-4 text-moss" strokeWidth={1.75} aria-hidden="true" />

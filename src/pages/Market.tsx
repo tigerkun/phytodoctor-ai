@@ -734,7 +734,19 @@ function ProductCard({ product, onClaim, onAddToCart, wished, onToggleWish, seed
       className="group relative bg-[#f7f0e4] border border-[#d9c4a0] overflow-hidden hover:shadow-[0_16px_40px_rgba(61,42,28,0.18)] transition-all duration-300 flex flex-col"
     >
       <div className="h-2 w-full" style={{ background: 'repeating-linear-gradient(90deg, #5a7d5a 0 10px, #c17f59 10px 20px)' }} />
-      <div onClick={handleAmazonRedirect} className="relative h-52 overflow-hidden cursor-pointer bg-[#e8dcc8]">
+      <div
+        role="button"
+        tabIndex={0}
+        aria-label={`View ${product.name} stall item`}
+        onClick={handleAmazonRedirect}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            handleAmazonRedirect();
+          }
+        }}
+        className="relative h-52 overflow-hidden cursor-pointer bg-[#e8dcc8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5a7d5a]"
+      >
         <img
           src={imgSize(product.image, 520, 72)}
           alt={product.name}
@@ -810,9 +822,7 @@ function ProductCard({ product, onClaim, onAddToCart, wished, onToggleWish, seed
               <Leaf size={10} className="text-moss shrink-0" aria-hidden="true" /> {product.seedPrice.toLocaleString()} seeds at this stall
               {!canAfford && (
                 <span className="ml-auto text-[#b4552d] font-semibold whitespace-nowrap">
-                  {/* A tier-locked crate has no shortfall — "0 short" would read
-                      as a bug. The lock itself is explained on the image overlay. */}
-                  {legendaryLocked ? 'Tier locked' : `${shortfall.toLocaleString()} short`}
+                  {legendaryLocked ? 'Tier locked' : `${shortfall.toLocaleString()} seeds more needed`}
                 </span>
               )}
             </p>
@@ -905,12 +915,12 @@ function TierLadderStrip({ level, privileges }: { level: number; privileges: Mar
                 on ? 'bg-[#eef4e6] border-[#5a7d5a]/40' : 'bg-[#f7f0e4] border-[#d9c4a0]'
               }`}
             >
-              <Icon size={15} className={on ? 'text-[#3d6b4a] shrink-0' : 'text-[#a09070] shrink-0'} />
+              <Icon size={15} className={on ? 'text-[#3d6b4a] shrink-0' : 'text-[#6e5e46] shrink-0'} />
               <div className="min-w-0">
                 <p className={`text-[10px] font-black uppercase tracking-wider truncate ${on ? 'text-[#2c4a2c]' : 'text-[#7a6a50]'}`}>
                   {label}
                 </p>
-                <p className="text-[9px] text-[#a09070] font-mono">{on ? 'unlocked' : `level ${at}`}</p>
+                <p className="text-[9px] text-[#6e5e46] font-mono">{on ? 'unlocked' : `level ${at}`}</p>
               </div>
             </motion.div>
           );
@@ -970,7 +980,7 @@ function StallLock({ level, xpToNext, nextUnlock }: {
         />
       </div>
       {nextUnlock && nextUnlock.level > 5 && (
-        <p className="text-[11px] text-[#a09070] mt-4">
+        <p className="text-[11px] text-[#6e5e46] mt-4">
           Next on the ladder: <span className="font-bold text-[#8c6d46]">{nextUnlock.feature}</span> at level {nextUnlock.level}
         </p>
       )}
@@ -1009,7 +1019,7 @@ function MarketPulse({ day }: { day: number }) {
         <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#8c6d46] flex items-center gap-1.5">
           <TrendingUp size={12} /> Market pulse · last 7 mornings
         </p>
-        <p className="text-[10px] text-[#a09070]">seed value in thousands</p>
+        <p className="text-[10px] text-[#6e5e46]">seed value in thousands</p>
       </div>
       <p className="text-[11px] text-[#7a6a50] mb-4">
         How the floor has been stocked. The restock is seeded by date, so this is the bazaar's real rhythm — not a forecast.
@@ -1024,7 +1034,7 @@ function MarketPulse({ day }: { day: number }) {
               </linearGradient>
             </defs>
             <XAxis dataKey="day" tick={{ fontSize: 10, fill: '#7a6a50' }} axisLine={{ stroke: '#d9c4a0' }} tickLine={false} />
-            <YAxis width={34} tick={{ fontSize: 10, fill: '#a09070' }} axisLine={false} tickLine={false} />
+            <YAxis width={34} tick={{ fontSize: 10, fill: '#6e5e46' }} axisLine={false} tickLine={false} />
             <Tooltip
               contentStyle={{ background: '#fff8e8', border: '1px solid #d9c4a0', borderRadius: 8, fontSize: 12 }}
               labelStyle={{ color: '#3d2a1c', fontWeight: 700 }}
@@ -1169,7 +1179,7 @@ function SanctuaryShelf({ seeds, userId }: { seeds: number; userId: string }) {
           <section key={cat.id}>
             <div className="flex items-center gap-3 mb-5">
               <h3 className="font-serif text-xl font-semibold text-[#3d2a1c]">{cat.label}</h3>
-              <span className="text-[11px] text-[#a09070] italic">{cat.blurb}</span>
+              <span className="text-[11px] text-[#6e5e46] italic">{cat.blurb}</span>
               <span className="flex-1 h-px bg-gradient-to-r from-[#d9c4a0] to-transparent" aria-hidden />
             </div>
             <div className="grid gap-5 md:grid-cols-2">
@@ -1236,7 +1246,7 @@ function SanctuaryShelf({ seeds, userId }: { seeds: number; userId: string }) {
                           initial={reduced ? false : { opacity: 0, height: 0 }}
                           animate={{ opacity: 1, height: 'auto' }}
                           exit={{ opacity: 0, height: 0 }}
-                          className="relative overflow-hidden text-[12px] italic text-[#a09070] pl-3 mt-3"
+                          className="relative overflow-hidden text-[12px] italic text-[#6e5e46] pl-3 mt-3"
                           style={{ borderLeft: `2px solid ${t.accent}66` }}
                         >
                           {item.lore}
@@ -1251,8 +1261,8 @@ function SanctuaryShelf({ seeds, userId }: { seeds: number; userId: string }) {
                           <span className="text-[10px] font-black uppercase tracking-widest text-[#7a6a50]">seeds</span>
                         </div>
                         {!canAfford && !atCap && (
-                          <div className="text-[11px] text-[#b4552d]">
-                            {shortfall.toLocaleString()} short
+                          <div className="text-[11px] font-semibold text-[#b4552d]">
+                            {shortfall.toLocaleString()} seeds more needed
                           </div>
                         )}
                         {atCap && (
@@ -1319,15 +1329,19 @@ function DigitalGoods({ seeds, userId, notify }: { seeds: number; userId: string
   const [owned, setOwned] = useState<string[]>([]);
   const [equipped, setEquipped] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let alive = true;
+    setLoading(true);
     GameService.getInventory(userId).then(inv => {
       if (!alive) return;
       setOwned(inv.map(c => c.itemId));
       const eq = inv.find(c => c.equipped);
       if (eq) setEquipped(eq.itemId);
-    }).catch(() => {});
+    }).catch(() => {}).finally(() => {
+      if (alive) setLoading(false);
+    });
     return () => { alive = false; };
   }, [userId]);
 
@@ -1372,13 +1386,30 @@ function DigitalGoods({ seeds, userId, notify }: { seeds: number; userId: string
         <h2 className="font-serif text-2xl md:text-3xl font-semibold text-[#3d2a1c]">Digital goods</h2>
         <p className="text-sm text-[#7a6a50] mt-1">Frames, themes and badges for your specimens and profile — bought outright with seeds, yours forever.</p>
       </div>
+      {loading ? (
+        <SkeletonList rows={3} />
+      ) : MARKETPLACE_ITEMS.length === 0 ? (
+        <EmptyState
+          compact
+          icon={Gift}
+          title="No digital goods right now"
+          body="Frames, themes, and badges appear here as seasonal drops arrive."
+        />
+      ) : (
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
         {MARKETPLACE_ITEMS.map(item => {
           const isOwned = owned.includes(item.id);
           const affordable = seeds >= item.price;
           const locked = item.isProOnly;
           return (
-            <div key={item.id} className="rounded-xl border border-[#d9c4a0] bg-[#fff8e8] p-4 flex flex-col gap-2">
+            <div
+              key={item.id}
+              className={`rounded-xl border p-4 flex flex-col gap-2 transition-opacity ${
+                isOwned || affordable
+                  ? 'border-[#d9c4a0] bg-[#fff8e8]'
+                  : 'border-[#d9c4a0]/70 bg-[#f7f0e4]/75 opacity-85'
+              }`}
+            >
               <div className="flex items-start justify-between gap-2">
                 <h3 className="font-serif font-bold text-[15px] text-[#3d2a1c] leading-snug">{item.name}</h3>
                 <span className={'px-2 py-0.5 rounded text-[9px] font-black uppercase tracking-widest shrink-0 ' + (rarityChip[item.rarity] ?? rarityChip.common)}>
@@ -1404,15 +1435,16 @@ function DigitalGoods({ seeds, userId, notify }: { seeds: number; userId: string
                 <button
                   onClick={() => buy(item.id)}
                   disabled={busy === item.id || !affordable}
-                  className="min-h-[44px] rounded-lg bg-[#b89542] disabled:bg-[#d9c4a0] disabled:text-[#a08c68] text-[#241a12] text-[10px] font-black uppercase tracking-widest"
+                  className="min-h-[44px] rounded-lg bg-[#b89542] disabled:bg-[#d9c4a0] disabled:text-[#6e5e46] text-[#241a12] text-[10px] font-black uppercase tracking-widest"
                 >
-                  {busy === item.id ? '…' : !affordable ? 'Need ' + (item.price - seeds).toLocaleString() + ' more' : 'Buy with seeds'}
+                  {busy === item.id ? '…' : !affordable ? `${(item.price - seeds).toLocaleString()} seeds more needed` : 'Buy with seeds'}
                 </button>
               )}
             </div>
           );
         })}
       </div>
+      )}
     </div>
   );
 }
@@ -1669,7 +1701,7 @@ function WebStallPanel({ label, caption, action, children }: {
     >
       <div className="flex items-baseline justify-between gap-3 flex-wrap mb-1">
         <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#8c6d46]">{label}</p>
-        {caption && <p className="text-[10px] text-[#a09070]">{caption}</p>}
+        {caption && <p className="text-[10px] text-[#6e5e46]">{caption}</p>}
       </div>
       {action}
       {children}
@@ -2337,14 +2369,19 @@ export default function GardenMarket() {
     <PageWrapper className="min-h-screen skin-bazaar text-text-bark overflow-x-hidden relative">
 
       <div className="relative z-10">
-        <div className="sticky top-0 z-40 bazaar-mast px-4 md:px-8 py-3 flex items-center justify-between gap-3">
+        <div className="sticky top-0 z-40 bazaar-mast px-4 md:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="bazaar-kicker">
               {earlyWindow
                 ? <>Early stall · tomorrow’s floor is live {privileges.earlyAccessHours}h before restock</>
-                : <>Sunday bazaar · stall packs in {stallLeft}</>}
+                : <>Daily bazaar · {seeds.toLocaleString()} seeds available · restocks in {stallLeft}</>}
             </p>
-            <h1 className="font-serif text-2xl md:text-3xl font-semibold text-[#3d2a1c]">The Garden Market</h1>
+            <h1 className="font-serif text-2xl md:text-3xl font-semibold text-[#3d2a1c]">
+              The Garden Market
+            </h1>
+            <p className="text-xs text-[#7a6a50] mt-0.5">
+              Earn Seeds from plant check-ins, new scans, Library quizzes, and Arena wins.
+            </p>
           </div>
           <div className="flex items-center gap-2 shrink-0">
             <EnhancedWalletDisplay
@@ -2673,7 +2710,7 @@ export default function GardenMarket() {
                               )}
                             </h3>
                             <p className="text-sm text-[#7a6a50]">{voucher.discount}</p>
-                            <p className="text-[11px] text-[#a09070] mt-1 flex flex-wrap items-center gap-x-2">
+                            <p className="text-[11px] text-[#6e5e46] mt-1 flex flex-wrap items-center gap-x-2">
                               <span>Punch within {voucher.expiryDays} days</span>
                               <span>·</span>
                               <span className="flex items-baseline gap-1.5">
@@ -2694,7 +2731,7 @@ export default function GardenMarket() {
                           onClick={() => redeemTicket(voucher.id)}
                           className={`px-4 py-2 min-h-[44px] text-[10px] font-black uppercase tracking-widest ${
                             tierLocked
-                              ? 'bg-[#e8dcc8] text-[#a09070] cursor-not-allowed'
+                              ? 'bg-[#e8dcc8] text-[#6e5e46] cursor-not-allowed'
                               : 'bg-[#3d2a1c] text-[#f4e4c1]'
                           }`}
                         >
@@ -2755,7 +2792,10 @@ export default function GardenMarket() {
           transition={{ delay: 1 }}
           className="border-t border-border-light px-6 md:px-8 py-12 mt-12 text-center text-text-stone text-sm"
         >
-          <p className="font-serif italic">Seeds are stall credit — never cash. Amazon handles the rupees.</p>
+          <p className="font-serif italic">Seeds are in-app credit — never cash. External sellers handle cash purchases.</p>
+          <p className="text-xs text-[#7a6a50] mt-2">
+            Affiliate disclosure: links to Amazon and external stores may earn PhytoDoctor a small commission at no extra cost to you.
+          </p>
         </motion.div>
       </div>
 

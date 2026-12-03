@@ -24,7 +24,7 @@ import { forecastGrowth, type GrowthForecast } from '../services/growthForecastS
 import NotificationOptIn from '../components/NotificationOptIn';
 import CheckInFlow from '../components/CheckInFlow';
 import { renderShareCard, shareCaption } from '../lib/cardShareImage';
-import { shareCard } from '../lib/share';
+import { shareCard, triggerDownload } from '../lib/share';
 import { deriveToleranceProfile, inferLightFromWeather, simulateMicroclimate, vitalityAfterWatering } from '../lib/environmentalSimulation';
 import { getCachedWeather, type WeatherData } from '../services/weatherService';
 import { useGeolocation } from '../hooks/useGeolocation';
@@ -343,11 +343,23 @@ const children = lineage?.filter(candidate => candidate.parentPlantId === plant?
     }
   };
 
+  const [sharePreview, setSharePreview] = useState<{
+    url: string;
+    blob: Blob;
+    fileName: string;
+    caption: string;
+  } | null>(null);
+
+  const closeSharePreview = () => {
+    setSharePreview((prev) => {
+      if (prev) URL.revokeObjectURL(prev.url);
+      return null;
+    });
+  };
+
   // ── Share loop ──
-  // Renders this specimen as a story-sized card and hands it to the native
-  // share sheet. This is the app's growth loop: a card posted to a story or
-  // group chat is an invitation that carries proof (rarity, streak, score)
-  // instead of an ad.
+  // Renders this specimen as a previewable story-sized card first so the user
+  // sees exactly what will be shared before choosing Share or Download.
   const shareThisPlant = async () => {
     if (!plant || sharing) return;
     setSharing(true);
@@ -366,19 +378,35 @@ const children = lineage?.filter(candidate => candidate.parentPlantId === plant?
       };
       const blob = await renderShareCard(data);
       const slug = plant.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') || 'plant';
-      const outcome = await shareCard({
+      const previewUrl = URL.createObjectURL(blob);
+      setSharePreview({
+        url: previewUrl,
         blob,
         fileName: `phytodoctor-${slug}.png`,
         caption: shareCaption(data),
+      });
+    } catch (err) {
+      error(err instanceof Error ? err.message : 'Could not build share card.');
+    } finally {
+      setSharing(false);
+    }
+  };
+
+  const confirmShareCard = async () => {
+    if (!sharePreview) return;
+    try {
+      const outcome = await shareCard({
+        blob: sharePreview.blob,
+        fileName: sharePreview.fileName,
+        caption: sharePreview.caption,
         url: 'https://phytodoctor-ai.onrender.com',
       });
       if (outcome === 'shared') success('Card sent to your share sheet — post it! 🌿');
       else if (outcome === 'shared-link') success('Share sheet opened.');
       else success('Link copied and card saved — ready to post.');
+      closeSharePreview();
     } catch (err) {
       error(err instanceof Error ? err.message : 'Could not share this plant.');
-    } finally {
-      setSharing(false);
     }
   };
   const generateForecast = async () => {
@@ -860,15 +888,15 @@ const children = lineage?.filter(candidate => candidate.parentPlantId === plant?
                     </button>
 
                     {profile?.tier === 'pro' && (
-                      <label className="flex items-center gap-2 cursor-pointer select-none bg-white/70 px-3 py-2 rounded-xl border border-[#b8d5b8]">
+                      <label className="flex items-center gap-2.5 min-h-[44px] cursor-pointer select-none bg-white/70 px-3.5 py-2 rounded-xl border border-[#b8d5b8]">
                         <input 
                           type="checkbox" 
                           checked={useHybrid} 
                           onChange={(e) => setUseHybrid(e.target.checked)}
-                          className="w-3.5 h-3.5 rounded border-[#3b7a40] text-[#2d5a30] focus:ring-[#2d5a30]"
+                          className="w-4 h-4 rounded border-[#3b7a40] text-[#2d5a30] focus:ring-[#2d5a30]"
                         />
-                        <span className="text-[9px] font-mono font-bold uppercase tracking-widest text-[#1e3f20] flex items-center gap-1">
-                          <Crown size={11} className="text-amber-500" /> Hybrid Mode Enabled
+                        <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-[#1e3f20] flex items-center gap-1">
+                          <Crown size={12} className="text-amber-500" aria-hidden="true" /> Hybrid Mode Enabled
                         </span>
                       </label>
                     )}
@@ -1895,6 +1923,63 @@ const children = lineage?.filter(candidate => candidate.parentPlantId === plant?
           </motion.div>
         </div>
       </div>
+
+      {/* Shareable care card preview — lets users review before sharing or downloading */}
+      <AnimatePresence>
+        {sharePreview && (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Preview shareable plant care card"
+            className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          >
+            <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={closeSharePreview} />
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96, y: 12 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 12 }}
+              className="relative w-full max-w-sm rounded-3xl border border-[#dcd0bd] bg-[#fbf9f4] p-5 shadow-2xl text-center space-y-4"
+            >
+              <h3 className="font-serif text-xl font-bold text-[#2e2117]">
+                Preview your plant care card
+              </h3>
+              <img
+                src={sharePreview.url}
+                alt={`Care card for ${plant.name}`}
+                className="w-full max-h-[52vh] object-contain rounded-2xl border border-[#dcd0bd] bg-white mx-auto"
+              />
+              <p className="text-xs text-[#6b5843] leading-relaxed">{sharePreview.caption}</p>
+              <div className="flex flex-wrap gap-2 justify-center">
+                <button
+                  type="button"
+                  onClick={() => void confirmShareCard()}
+                  className="min-h-[44px] flex-1 px-4 py-2.5 rounded-xl bg-[#244b2f] hover:bg-[#2d5c3a] text-[#f4eee1] text-xs font-bold uppercase tracking-wider"
+                >
+                  Share card
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    triggerDownload(sharePreview.blob, sharePreview.fileName);
+                    success('Card image saved.');
+                    closeSharePreview();
+                  }}
+                  className="min-h-[44px] flex-1 px-4 py-2.5 rounded-xl border border-[#dcd0bd] bg-white hover:bg-[#f4ece0] text-[#2e2117] text-xs font-bold uppercase tracking-wider"
+                >
+                  Download PNG
+                </button>
+              </div>
+              <button
+                type="button"
+                onClick={closeSharePreview}
+                className="min-h-[44px] w-full text-xs text-[#6b5843] hover:text-[#2e2117] underline underline-offset-2"
+              >
+                Close preview
+              </button>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
 
       {/* The check-in flow, mounted. */}
       <AnimatePresence>

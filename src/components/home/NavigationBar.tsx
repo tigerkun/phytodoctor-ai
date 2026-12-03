@@ -93,10 +93,11 @@ export function NavigationBar({ className }: { className?: string } = {}) {
           <button
             aria-label={theme === 'day' ? 'Switch to night theme' : 'Switch to day theme'}
             onClick={toggleTheme}
-            className="grid size-11 place-items-center rounded-[var(--radius-sm)] border border-border-light text-text-bark hover:bg-bg-tertiary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-moss"
-            title={isAutomatic ? 'Auto mode' : 'Manual mode'}
+            className="inline-flex min-h-11 items-center gap-1.5 px-2.5 rounded-[var(--radius-sm)] border border-border-light text-text-bark hover:bg-bg-tertiary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-moss text-xs font-medium"
+            title={isAutomatic ? 'Theme: Auto (tap to switch)' : 'Theme: Manual (tap to switch)'}
           >
-            {theme === 'day' ? <Moon size={18} aria-hidden="true" /> : <Sun size={18} aria-hidden="true" />}
+            {theme === 'day' ? <Moon size={16} aria-hidden="true" /> : <Sun size={16} aria-hidden="true" />}
+            <span className="hidden sm:inline">{theme === 'day' ? 'Night' : 'Day'}</span>
           </button>
 
           {/* Wallet Pill */}

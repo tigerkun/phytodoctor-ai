@@ -117,10 +117,10 @@ describe('the dashboard does not invent weather', () => {
     expect(home).toMatch(/resolveWeatherPlace/);
   });
 
-  it('shows a dash rather than an invented temperature and humidity', () => {
+  it('shows Not set rather than an invented temperature and humidity', () => {
     expect(hero).not.toMatch(/'28°C'/);
     expect(hero).not.toMatch(/'62%'/);
-    expect(hero).toMatch(/weather\?\.temp != null \? `\$\{Math\.round\(weather\.temp\)\}°C` : '—'/);
+    expect(hero).toMatch(/weather\?\.temp != null \? `\$\{Math\.round\(weather\.temp\)\}°C` : 'Not set'/);
   });
 
   it('gates the coach forecast on real telemetry', () => {

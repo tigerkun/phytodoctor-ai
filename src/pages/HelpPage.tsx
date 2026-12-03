@@ -363,7 +363,17 @@ export default function HelpPage() {
           ))}
         </div>
 
-        <div className="mt-10 rounded-xl border border-[#5A9E6F]/30 bg-[#5A9E6F]/5 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="mt-10 rounded-xl border border-white/10 bg-black/5 dark:bg-white/[0.03] p-5 space-y-2">
+          <h2 className="text-sm font-semibold">About PhytoDoctor AI &amp; Sources</h2>
+          <p className="text-xs leading-relaxed opacity-85">
+            PhytoDoctor AI combines on-device image health tracking (canvas color &amp; texture drift), Gemini vision identification, Open-Meteo local weather forecasts, and curated public botanical references to help you care for houseplants and garden specimens.
+          </p>
+          <p className="text-xs leading-relaxed opacity-75">
+            AI diagnoses and treatment plans are informational care guidance — not a guaranteed agricultural or veterinary/toxicology diagnosis. Always verify toxic species around pets and children with a local expert.
+          </p>
+        </div>
+
+        <div className="mt-6 rounded-xl border border-[#5A9E6F]/30 bg-[#5A9E6F]/5 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <p className="text-sm font-semibold">New here, or feeling lost?</p>
             <p className="text-xs opacity-70 mt-1">Replay the 60-second guided tour of every feature.</p>

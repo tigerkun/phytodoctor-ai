@@ -28,9 +28,9 @@ import {
 type Step = 'species' | 'site' | 'report';
 
 const STEPS: { id: Step; n: string; label: string }[] = [
-  { id: 'species', n: '01', label: 'Species intake' },
-  { id: 'site', n: '02', label: 'Site / climate' },
-  { id: 'report', n: '03', label: 'Clinical report' },
+  { id: 'species', n: '01', label: 'Plant details' },
+  { id: 'site', n: '02', label: 'Location & climate' },
+  { id: 'report', n: '03', label: 'Review' },
 ];
 
 function gradeOf(score: number) {
@@ -50,7 +50,7 @@ function tone(score: number) {
 function Field({ k, v }: { k: string; v: string }) {
   return (
     <div className="border-b border-black/10 py-2.5 grid grid-cols-[140px_1fr] gap-4 text-[13px]">
-      <dt className="uppercase tracking-[0.14em] text-[10px] font-bold text-[#7a7268] pt-0.5">{k}</dt>
+      <dt className="uppercase tracking-[0.14em] text-[10px] font-bold text-[#635b52] pt-0.5">{k}</dt>
       <dd className="text-[#2c2419] leading-relaxed">{v}</dd>
     </div>
   );
@@ -221,10 +221,10 @@ export default function VaultPage() {
             </span>
           </div>
           <h1 className="font-serif text-4xl sm:text-5xl font-semibold tracking-tight text-text-bark">
-            Botanical placement <em className="italic text-moss">sandbox</em>
+            Placement &amp; climate <em className="italic text-moss">check</em>
           </h1>
           <p className="mt-3 max-w-xl text-sm leading-relaxed text-text-stone">
-            Intake a species, lock a real or simulated climate, then issue a scored clinical survivability document.
+            Add or organize plant climate checks: enter a species, test your real location or a simulated environment, and get a survivability report before planting.
           </p>
 
           <ol className="mt-8 grid grid-cols-3 gap-3" role="tablist" aria-label="Herbarium workflow drawers">
@@ -329,8 +329,10 @@ export default function VaultPage() {
 
               {knownSpecies.length > 0 && (
                 <div>
-                  <p className="text-[10px] uppercase tracking-[0.16em] font-bold text-text-stone mb-2">
-                    {dbPlants.length > 0 ? 'Recorded Specimens in Personal Herbarium:' : 'Cataloged Reference Specimens:'}
+                  <p className="text-xs font-bold text-text-stone mb-2">
+                    {dbPlants.length > 0
+                      ? 'From your plant collection:'
+                      : 'No saved plants in your collection yet — type any plant above or try an example:'}
                   </p>
                   <div className="flex flex-wrap gap-2">
                     {knownSpecies.slice(0, 8).map(s => (
@@ -356,8 +358,11 @@ export default function VaultPage() {
                 disabled={loadingProfile}
                 className="w-full py-4 rounded-2xl bg-moss hover:bg-moss/90 text-white font-black uppercase tracking-[0.18em] text-xs flex items-center justify-center gap-2 disabled:opacity-50 shadow-lg shadow-moss/20 transition-all active:scale-[0.99]"
               >
-                <Sparkles size={15} /> {loadingProfile ? 'Compiling botanical profile…' : 'Compile species dossier'}
+                <Sparkles size={15} /> {loadingProfile ? 'Checking care profile…' : 'Check ideal care & climate'}
               </button>
+              <p className="text-xs text-text-stone text-center">
+                Outputs ideal temperature, humidity, light, soil pH, watering needs, and common pests.
+              </p>
             </div>
           </motion.section>
         )}
@@ -438,8 +443,8 @@ export default function VaultPage() {
                   {BIOMES.map(b => <option key={b.id} value={b.id}>{b.label}</option>)}
                 </select>
                 <input type="datetime-local" aria-label="Observation time" value={when} onChange={(e) => setWhen(e.target.value)} className="w-full p-4 rounded-2xl bg-bg-primary border border-border-medium font-bold" />
-                <label className="flex items-center gap-2 text-sm font-bold px-1">
-                  <input type="checkbox" checked={indoor} onChange={(e) => setIndoor(e.target.checked)} /> Indoor chamber (buffered UV, wind, rain)
+                <label className="flex items-center gap-2.5 min-h-[44px] cursor-pointer text-sm font-bold px-1">
+                  <input type="checkbox" className="w-4 h-4 rounded" checked={indoor} onChange={(e) => setIndoor(e.target.checked)} /> Indoor chamber (buffered UV, wind, rain)
                 </label>
                 <button onClick={loadSimulatedSite} className="w-full py-3.5 rounded-2xl bg-gold text-[#2c2419] font-black uppercase tracking-[0.16em] text-xs">
                   Generate abiotic parameter sheet

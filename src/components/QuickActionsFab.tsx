@@ -162,7 +162,8 @@ export default function QuickActionsFab() {
         <button
           type="button"
           aria-expanded={open}
-          aria-label="Quick actions"
+          aria-label="Quick garden actions"
+          title="Quick garden actions (Ctrl+K)"
           onClick={() => {
             if (suppressClick.current) { suppressClick.current = false; return; }
             setOpen(prev => !prev);

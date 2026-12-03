@@ -18,6 +18,7 @@ import SeasonalCareCard from '@/components/home/SeasonalCareCard';
 import AddPlantModal from '@/components/home/AddPlantModal';
 import { useEcoMode } from '@/hooks/useEcoMode';
 import PageWrapper from '@/components/home/PageWrapper';
+import { SkeletonList } from '@/components/feedback/Skeleton';
 import { useGeolocation } from '@/hooks/useGeolocation';
 import { resolveWeatherPlace } from '@/utils/geocode';
 import { getPlantPhoto } from '@/utils/plantImage';
@@ -57,29 +58,34 @@ export default function HomePage() {
   // Real database hooks — Supabase Postgres with RLS + live reactivity
   const userId = GameService.getUserId();
   const [dbPlants, setDbPlants] = useState<Plant[]>([]);
+  const [plantsLoading, setPlantsLoading] = useState(true);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
 
   const fetchPlantsFromSupabase = useCallback(async () => {
-    if (supabase) {
-      try {
-        const { data, error } = await supabase
-          .from('plants')
-          .select('*')
-          .order('created_at', { ascending: false });
+    try {
+      if (supabase) {
+        try {
+          const { data, error } = await supabase
+            .from('plants')
+            .select('*')
+            .order('created_at', { ascending: false });
 
-        if (error) throw error;
-        if (data) {
-          const mapped = data.map(postgresToPlant);
-          setDbPlants(mapped);
-          return;
+          if (error) throw error;
+          if (data) {
+            const mapped = data.map(postgresToPlant);
+            setDbPlants(mapped);
+            return;
+          }
+        } catch (err) {
+          console.error('[Home] Failed to fetch plants from Supabase:', err);
         }
-      } catch (err) {
-        console.error('[Home] Failed to fetch plants from Supabase:', err);
       }
+      // Fallback if offline / local-only
+      const local = await db.plants.where('userId').equals(userId).toArray();
+      setDbPlants(local);
+    } finally {
+      setPlantsLoading(false);
     }
-    // Fallback if offline / local-only
-    const local = await db.plants.where('userId').equals(userId).toArray();
-    setDbPlants(local);
   }, [userId]);
 
   useEffect(() => {
@@ -222,23 +228,48 @@ export default function HomePage() {
         animate={{ opacity: 1 }}
         transition={{ delay: 0.2, duration: 0.8 }}
       >
-        {/* Where the Keeper is — the only entry point for it */}
-        <div className="pt-5 pb-2">
-        <LocationBar
-          city={city}
-          error={weatherError || locationError}
-          locating={locating}
-          onSaveCity={updateCity}
-          onUseDeviceLocation={() => { void requestLocation().catch(() => {}); }}
-        />
-        </div>
-
         {/* Proactive garden dashboard: health headline, weather that
             threatens THIS collection, today's priority queue. */}
-        <div className="pt-4">
+        <div className="pt-6">
           <GardenDashboard
             plants={mappedPlants as any[]}
             weather={weather}
+          />
+        </div>
+
+        {/* Hero Section */}
+        {plantsLoading && dbPlants.length === 0 ? (
+          <div className="max-w-7xl mx-auto px-4 pt-12 pb-20">
+            <SkeletonList rows={3} />
+          </div>
+        ) : (
+          <HeroSection
+            plantId={selectedPlant?.id}
+            plantName={selectedPlant?.nickname || selectedPlant?.name || ''}
+            plantSpecies={selectedPlant?.species || ''}
+            healthScore={selectedPlant?.healthScore || 0}
+            lastAnalyzed={selectedPlant?.lastPhoto || ''}
+            photoUrl={getPlantPhoto(selectedPlant?.image || selectedPlant?.photoUrl, selectedPlant?.species)}
+            profile={profile}
+            totalPlants={mappedPlants.length}
+            plantIndex={selectedPlantIndex}
+            weather={weather}
+            isDemo={Boolean(selectedPlant?.isDemo)}
+            wateringIntervalDays={dbPlants[selectedPlantIndex]?.wateringIntervalDays}
+            milestones={selectedPlant?.milestones}
+            onAddPlant={() => setIsAddModalOpen(true)}
+          />
+        )}
+
+        {/* Optional location & weather bar — kept below the primary plant card
+            so visitors see their garden first without an upfront location prompt. */}
+        <div className="pb-4">
+          <LocationBar
+            city={city}
+            error={weatherError || locationError}
+            locating={locating}
+            onSaveCity={updateCity}
+            onUseDeviceLocation={() => { void requestLocation().catch(() => {}); }}
           />
         </div>
 
@@ -247,23 +278,6 @@ export default function HomePage() {
         <div className="pt-4">
           <SeasonalCareCard />
         </div>
-
-        {/* Hero Section */}
-        <HeroSection
-          plantId={selectedPlant?.id}
-          plantName={selectedPlant?.nickname || selectedPlant?.name || ''}
-          plantSpecies={selectedPlant?.species || ''}
-          healthScore={selectedPlant?.healthScore || 0}
-          lastAnalyzed={selectedPlant?.lastPhoto || ''}
-          photoUrl={getPlantPhoto(selectedPlant?.image || selectedPlant?.photoUrl, selectedPlant?.species)}
-          profile={profile}
-          totalPlants={mappedPlants.length}
-          plantIndex={selectedPlantIndex}
-          weather={weather}
-          wateringIntervalDays={dbPlants[selectedPlantIndex]?.wateringIntervalDays}
-          milestones={selectedPlant?.milestones}
-          onAddPlant={() => setIsAddModalOpen(true)}
-        />
 
 
         <BentoGrid01 />

@@ -210,6 +210,7 @@ function Footer() {
       <div className="flex flex-wrap justify-center gap-x-6">
         <Link to="/lab" className="py-3">Lab Notes</Link>
         <Link to="/library" className="py-3">Library</Link>
+        <Link to="/settings" className="py-3">Settings</Link>
         <Link to="/help" className="py-3">Help &amp; FAQ</Link>
         <Link to="/privacy" className="py-3">Privacy</Link>
         <Link to="/terms" className="py-3">Terms</Link>
