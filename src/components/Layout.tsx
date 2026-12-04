@@ -1,13 +1,15 @@
 import React, { ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { MessageCircle } from 'lucide-react';
+import { MessageCircle, Moon, Sun } from 'lucide-react';
 import { NavigationBar } from './home/NavigationBar';
 import MobileBottomNav from './home/MobileBottomNav';
 import { Sidebar } from './home/Sidebar';
 import { PageTransitionProvider } from './home/PageTransitionContext';
 import GardenAmbience from './GardenAmbience';
 import QuickActionsFab from './QuickActionsFab';
+import FloatingAssistant from './FloatingAssistant';
 import RouteAnnouncer from './RouteAnnouncer';
+import { useDayNightTheme } from '../hooks/useDayNightTheme';
 
 import { supabase } from '../lib/supabase';
 import { rememberAuthReturn } from '../lib/guestHandoff';
@@ -21,6 +23,7 @@ interface LayoutProps {
 export default function Layout({ children }: LayoutProps) {
   const location = useLocation();
   const navigate = useNavigate();
+  const { theme, toggleTheme } = useDayNightTheme();
   const isAuthPage = location.pathname.startsWith('/auth');
   // Pages a visitor may hold without an account. /lab is the whole point of
   // the guest lane: the scan is the product, and a signed-out visitor has to
@@ -171,6 +174,20 @@ export default function Layout({ children }: LayoutProps) {
 
           <div className="flex-1 flex flex-col min-w-0 w-full">
             {showNav && <NavigationBar className="md:hidden" />}
+            {!showNav && !isAuthPage && (
+              <div className="w-full px-4 sm:px-6 pt-2 flex justify-end">
+                <button
+                  type="button"
+                  onClick={toggleTheme}
+                  aria-label={theme === 'night' ? 'Switch to Day theme' : 'Switch to Night theme'}
+                  aria-pressed={theme === 'night'}
+                  className="min-h-[44px] inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border-light bg-bg-secondary/90 text-xs font-medium text-text-primary hover:bg-bg-secondary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--moss)]"
+                >
+                  {theme === 'night' ? <Sun size={14} aria-hidden="true" /> : <Moon size={14} aria-hidden="true" />}
+                  <span>{theme === 'night' ? 'Night' : 'Day'}</span>
+                </button>
+              </div>
+            )}
 
             {/* tabIndex and focus:outline-none are a pair: the outline rule gives
                 RouteAnnouncer somewhere to put focus after a route change, and
@@ -184,36 +201,37 @@ export default function Layout({ children }: LayoutProps) {
               {children}
             </main>
 
-            {!isAuthPage && !(!hasAuth && location.pathname === '/' && typeof window !== 'undefined' && localStorage.getItem('botanical_guardian_onboarded') !== '1') && <Footer />}
+            {!isAuthPage && !(!hasAuth && location.pathname === '/' && typeof window !== 'undefined' && localStorage.getItem('botanical_guardian_onboarded') !== '1') && <Footer showNav={showNav} />}
           </div>
         </div>
 
         {showNav && <MobileBottomNav />}
         {showNav && <QuickActionsFab />}
+        {showNav && <FloatingAssistant />}
       </PageTransitionProvider>
     </div>
   );
 }
 
 
-function Footer() {
+function Footer({ showNav }: { showNav: boolean }) {
   return (
-    <footer className="w-full px-6 py-8 mt-12 border-t border-border-light flex flex-col md:flex-row justify-between items-center gap-4 text-[9px] font-black uppercase tracking-widest text-text-muted">
+    <footer className={`w-full px-6 pt-8 ${showNav ? 'pb-28 pr-20 md:pb-8 md:pr-24' : 'pb-8'} mt-12 border-t border-border-light flex flex-col md:flex-row justify-between items-center gap-4 text-xs font-black uppercase tracking-widest text-text-muted`}>
       <div className="flex items-center gap-2">
-        <MessageCircle size={14} />
+        <MessageCircle size={14} aria-hidden="true" />
         <span>Diagnostic Research Protocol v1.4.0 active</span>
       </div>
-      {/* py-3 gives each link a 44px tap height — at 9px type the text box
-          was only 14px tall, well under the touch-target minimum. Library is
-          here because the bottom bar caps at five and cannot carry it; this is
-          the phone's only route to the Field Library now. */}
-      <div className="flex flex-wrap justify-center gap-x-6">
-        <Link to="/lab" className="py-3">Lab Notes</Link>
-        <Link to="/library" className="py-3">Library</Link>
-        <Link to="/settings" className="py-3">Settings</Link>
-        <Link to="/help" className="py-3">Help &amp; FAQ</Link>
-        <Link to="/privacy" className="py-3">Privacy</Link>
-        <Link to="/terms" className="py-3">Terms</Link>
+      {/* min-h-[44px] guarantees a 44px tap height across all widths, and md:pr-24
+          clears the fixed bottom-right FAB column on desktop. Library is here
+          because the bottom bar caps at five and cannot carry it; this is the
+          phone's only route to the Field Library now. */}
+      <div className="flex flex-wrap justify-center gap-x-4 gap-y-1">
+        <Link to="/lab" className="min-h-[44px] inline-flex items-center px-1.5">Lab Notes</Link>
+        <Link to="/library" className="min-h-[44px] inline-flex items-center px-1.5">Library</Link>
+        <Link to="/settings" className="min-h-[44px] inline-flex items-center px-1.5">Settings</Link>
+        <Link to="/help" className="min-h-[44px] inline-flex items-center px-1.5">Help &amp; FAQ</Link>
+        <Link to="/privacy" className="min-h-[44px] inline-flex items-center px-1.5">Privacy</Link>
+        <Link to="/terms" className="min-h-[44px] inline-flex items-center px-1.5">Terms</Link>
       </div>
     </footer>
   );

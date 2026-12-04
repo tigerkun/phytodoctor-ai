@@ -126,7 +126,7 @@ export default function SplashGate() {
 
   return (
     <motion.div
-      className="fixed inset-0 z-[100] bg-[#F4F8F0]"
+      className={`fixed inset-0 z-[100] bg-[#F4F8F0] ${phase === 'leaving' ? 'pointer-events-none' : ''}`}
       initial={{ opacity: 1 }}
       animate={{ opacity: phase === 'leaving' ? 0 : 1 }}
       transition={{ duration: FADE_MS / 1000, ease: 'easeOut' }}
@@ -172,6 +172,8 @@ export default function SplashGate() {
       <button
         type="button"
         onClick={leave}
+        disabled={phase === 'leaving'}
+        tabIndex={phase === 'leaving' ? -1 : 0}
         className="absolute bottom-7 left-1/2 min-h-[44px] -translate-x-1/2 cursor-pointer rounded-full px-4 py-2 text-xs font-semibold text-[#6B6156] transition-colors hover:text-[#2C2419] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5A7D5A]"
       >
         Skip intro

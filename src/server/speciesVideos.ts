@@ -48,6 +48,26 @@ function normalizeSpecies(species: string): string {
   return species.trim().toLowerCase().slice(0, 80);
 }
 
+function videoDedupeKey(url: string): string {
+  try {
+    const parsed = new URL(url);
+    const host = parsed.hostname.replace(/^www\./, '').toLowerCase();
+    if (host === 'youtu.be') {
+      const id = parsed.pathname.slice(1).split('/')[0];
+      if (id) return `yt:${id}`;
+    }
+    if (host.endsWith('youtube.com')) {
+      const v = parsed.searchParams.get('v');
+      if (v) return `yt:${v}`;
+      const shorts = parsed.pathname.match(/^\/shorts\/([^/]+)/);
+      if (shorts?.[1]) return `yt:${shorts[1]}`;
+    }
+    return `${parsed.origin.toLowerCase()}${parsed.pathname.replace(/\/$/, '')}${parsed.search}`;
+  } catch {
+    return url.trim().toLowerCase();
+  }
+}
+
 function extractVideos(payload: any): SpeciesVideo[] {
   const raw: any[] = Array.isArray(payload?.video_results)
     ? payload.video_results
@@ -57,11 +77,16 @@ function extractVideos(payload: any): SpeciesVideo[] {
         ? payload.organic_results
         : [];
   const out: SpeciesVideo[] = [];
+  const seen = new Set<string>();
   for (const v of raw) {
     const title = typeof v?.title === 'string' ? v.title.trim() : '';
     let url = typeof v?.link === 'string' ? v.link : typeof v?.url === 'string' ? v.url : '';
     if (url.startsWith('/watch')) url = `https://www.youtube.com${url}`;
     if (!title || !/^https?:\/\//.test(url)) continue;
+
+    const dedupeKey = videoDedupeKey(url);
+    if (seen.has(dedupeKey)) continue;
+    seen.add(dedupeKey);
 
     const thumbnail = typeof v?.thumbnail === 'string' && v.thumbnail
       ? v.thumbnail
@@ -126,13 +151,13 @@ export async function getSpeciesVideos(species: string, now: number = Date.now()
       : `${key} houseplant care tips`;
 
   let payload = await serpApiSearch('youtube', {
-    q: videoQuery,
+    search_query: videoQuery,
   });
 
   let videos = payload ? extractVideos(payload) : [];
   if (videos.length === 0 && queryWords.length === 1) {
     payload = await serpApiSearch('youtube', {
-      q: `${key} plant care`,
+      search_query: `${key} plant care`,
     });
     if (payload) videos = extractVideos(payload);
   }

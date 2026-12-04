@@ -98,6 +98,21 @@ describe('speciesVideos cache', () => {
     await getSpeciesVideos('ficus benjamina', NOW);
     expect(serpApiSearch).toHaveBeenCalledTimes(2);
   });
+
+  it('deduplicates identical video IDs/URLs while preserving the first valid result', async () => {
+    vi.mocked(serpApiSearch).mockResolvedValue({
+      video_results: [
+        video('First copy', { link: 'https://www.youtube.com/watch?v=abc123&pp=ygUIbW9uc3RlcmE%3D' }),
+        video('Shortlink duplicate', { link: 'https://youtu.be/abc123' }),
+        video('Query param duplicate', { link: 'https://youtube.com/watch?v=abc123' }),
+        video('Second distinct video', { link: 'https://www.youtube.com/watch?v=xyz789' }),
+      ],
+    });
+    const { videos } = await getSpeciesVideos('monstera deliciosa', NOW);
+    expect(videos).toHaveLength(2);
+    expect(videos[0].title).toBe('First copy');
+    expect(videos[1].title).toBe('Second distinct video');
+  });
 });
 
 describe('species videos route registration', () => {

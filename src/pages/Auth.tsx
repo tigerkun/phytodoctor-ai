@@ -428,13 +428,13 @@ export default function Auth() {
               <div className="mb-2 inline-block rounded-full border border-[#c5a059]/40 bg-[rgba(212,168,67,0.08)] px-3 py-1 text-[10px] font-sans font-bold uppercase tracking-[0.25em] text-[#6d5628] dark:bg-[rgba(201,168,106,0.1)] dark:text-[#c9a86a]">
                 PhytoDoctor · Sanctuary Gate
               </div>
-              <h2 className="auth-heading text-2xl font-serif font-black tracking-tight sm:text-[1.75rem]">
+              <h1 className="auth-heading text-2xl font-serif font-black tracking-tight sm:text-[1.75rem]">
                 {isRecovery
                   ? 'Restore Your Seal Passphrase'
                   : isLogin
                   ? 'Welcome back, Keeper'
                   : 'Begin Your Sanctuary'}
-              </h2>
+              </h1>
               <p className="mx-auto mt-1.5 max-w-sm text-xs leading-relaxed text-[#6B6156] sm:text-sm dark:text-[#7E8D76]">
                 {isRecovery
                   ? 'Inscribe a strong new passphrase below to re-seal your botanical folio.'

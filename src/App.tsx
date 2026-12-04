@@ -5,7 +5,6 @@ import Layout from './components/Layout';
 import { ToastProvider } from './components/Toast';
 import ReminderRunner from './components/ReminderRunner';
 import Home from './pages/Home';
-import FloatingAssistant from './components/FloatingAssistant';
 import RequireAuth from './components/RequireAuth';
 import ErrorBoundary from './components/ErrorBoundary';
 import OnboardingTour from './components/OnboardingTour';
@@ -70,7 +69,6 @@ export default function App() {
         <SplashGate />
         <ReminderRunner />
         <Layout>
-          <FloatingAssistant />
           <OnboardingTour />
           <RoutedContent />
         </Layout>

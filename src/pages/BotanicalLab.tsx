@@ -778,7 +778,7 @@ export default function BotanicalLab() {
                 // product, on the one control a signed-out visitor has for
                 // leaving. The negative horizontal margin grows the hit area
                 // without shifting the label off its optical edge.
-                className="mb-3 -mx-2 flex items-center gap-1.5 min-h-[44px] text-[10px] font-black uppercase tracking-widest text-text-stone hover:text-moss transition-colors font-mono"
+                className="mb-3 px-1 flex items-center gap-1.5 min-h-[44px] text-[10px] font-black uppercase tracking-widest text-text-stone hover:text-moss transition-colors font-mono"
               >
                 ← Back to the Estate
               </button>
@@ -792,8 +792,8 @@ export default function BotanicalLab() {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 sm:gap-4 shrink-0">
-            <div className="bg-bg-secondary p-1 rounded-full flex relative border border-border-light shadow-sm">
+          <div className="flex flex-wrap items-center gap-3 sm:gap-4 w-full lg:w-auto min-w-0">
+            <div className="bg-bg-secondary p-1 rounded-2xl sm:rounded-full flex flex-wrap sm:flex-nowrap justify-center gap-1 relative border border-border-light shadow-sm max-w-full">
               {(['dex', 'sanctuary', 'pathology', 'history'] as const).map((tab) => (
                 <button
                   key={tab}

@@ -206,7 +206,7 @@ export default function FloatingAssistant() {
   if (location.pathname === '/auth') return null;
 
   return (
-    <div className="fixed bottom-6 right-6 z-[9999]">
+    <div className="fixed bottom-[calc(5.25rem+env(safe-area-inset-bottom))] right-4 md:bottom-6 md:right-6 z-[9999]">
       <AnimatePresence>
         {isOpen && (
           <motion.div
@@ -214,7 +214,7 @@ export default function FloatingAssistant() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.95 }}
             transition={{ duration: 0.2 }}
-            className="absolute bottom-20 right-0 w-[380px] max-w-[90vw] h-[500px] max-h-[70vh] bg-bg-glass backdrop-blur-xl rounded-[2rem] border border-border-light shadow-2xl flex flex-col overflow-hidden"
+            className="absolute bottom-16 right-0 w-[380px] max-w-[90vw] h-[500px] max-h-[calc(100dvh-11rem)] md:max-h-[70vh] bg-bg-glass backdrop-blur-xl rounded-[2rem] border border-border-light shadow-2xl flex flex-col overflow-hidden"
           >
             {/* Header */}
             <div className="px-6 py-4 bg-moss text-white flex items-center justify-between shrink-0">

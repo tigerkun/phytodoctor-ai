@@ -46,48 +46,72 @@ function normalizeSpecies(species: string): string {
   return species.trim().toLowerCase().slice(0, 80);
 }
 
-function extractConservationStatus(payload: any, species: string): ConservationStatus {
+export function extractConservationStatus(payload: any, species: string): ConservationStatus {
   const organic: any[] = Array.isArray(payload?.organic_results) ? payload.organic_results : [];
 
-  // Key tokens for relevance verification — prevents generic listicles (e.g. "1701
-  // critically endangered species" tables) from falsely misclassifying common plants.
+  // Key tokens for relevance verification — prevents generic listicles, blogs
+  // about unrelated plants, and congeners from falsely misclassifying a taxon.
   const speciesTokens = species
     .toLowerCase()
     .replace(/[^a-z0-9\s]/g, '')
     .split(/\s+/)
     .filter((tok) => tok.length >= 3);
 
-  // Status regex prioritizing multi-word and specific phrases first:
-  // "critically endangered" before "endangered", "extinct in the wild" before "extinct".
-  const STATUS_PATTERN = /\b(critically\s+endangered|extinct\s+in\s+(?:the\s+)?wild|near\s+threatened|least\s+concern|data\s+deficient|extinct|endangered|vulnerable)\b/i;
-  const EXPLICIT_PATTERN = /(?:iucn(?:\s+red\s+list)?(?:\s+status)?|conservation\s+status|assessed\s+as|classified\s+as|categorized\s+as|listed\s+as|status\s*:\s*)\s*[:\-—]?\s*(critically\s+endangered|extinct\s+in\s+(?:the\s+)?wild|near\s+threatened|least\s+concern|data\s+deficient|extinct|endangered|vulnerable)/i;
+  const AUTH_DOMAINS = /(iucnredlist\.org|wikipedia\.org|cites\.org|speciesplus\.net|kew\.org|gbif\.org|ntbg\.org|pfaf\.org|\.gov\b|\.edu\b)/i;
+  const prioritized = [...organic].sort(
+    (a, b) => Number(AUTH_DOMAINS.test(String(b?.link ?? ''))) - Number(AUTH_DOMAINS.test(String(a?.link ?? '')))
+  );
+
+  // Multi-word IUCN categories are unambiguous; single words (endangered,
+  // vulnerable, extinct) require an explicit status label so prose like
+  // "vulnerable to root rot" cannot trigger a false conservation alarm.
+  const SPECIFIC_STATUS_PATTERN = /\b(critically\s+endangered|extinct\s+in\s+(?:the\s+)?wild|near\s+threatened|least\s+concern|data\s+deficient|not\s+evaluated)\b/i;
+  const EXPLICIT_PATTERN = /(?:iucn(?:\s+red\s+list)?(?:\s+category|\s+status)?|red\s+list\s+category(?:\s*&\s*criteria)?|conservation\s+status|assessed\s+as|classified\s+as|categorized\s+as|listed\s+as|status\s*:)\s*[:\-—]?\s*(critically\s+endangered|extinct\s+in\s+(?:the\s+)?wild|near\s+threatened|least\s+concern|data\s+deficient|not\s+evaluated|extinct|endangered|vulnerable)/i;
+  const ALL_CATEGORIES_PATTERN = /\b(critically\s+endangered|extinct\s+in\s+(?:the\s+)?wild|near\s+threatened|least\s+concern|data\s+deficient|not\s+evaluated|extinct|endangered|vulnerable)\b/gi;
 
   let bestMatch: ConservationStatus | null = null;
 
-  for (const r of organic) {
+  for (const r of prioritized) {
     const title = String(r?.title ?? '');
     const snippet = String(r?.snippet ?? '');
     const source = String(r?.source ?? '');
     const url = String(r?.link ?? '');
+    const titleLower = title.toLowerCase();
     const combined = `${title} ${snippet}`;
-    const combinedLower = combined.toLowerCase();
 
-    // 1. Relevance: result MUST reference the species genus or epithet.
-    const mentionsSpecies = speciesTokens.length === 0 || speciesTokens.some((tok) => combinedLower.includes(tok));
-    if (!mentionsSpecies) continue;
+    // 1. Title relevance: the page itself must be about this species, not an
+    //    unrelated blog post (e.g. a Ponytail Palm article linking Monstera in nav).
+    const titleMatchesSpecies =
+      speciesTokens.length === 0 ||
+      (speciesTokens.length >= 2
+        ? speciesTokens.every((tok) => titleLower.includes(tok))
+        : titleLower.includes(speciesTokens[0]));
+    if (!titleMatchesSpecies) continue;
 
-    // 2. Reject generic multi-species listicles
+    // 2. Reject generic multi-species listicles and NatureServe UI nav chrome
     if (/\b(?:1701|\d{3,})\s+critically\s+endangered\b/i.test(combined)) continue;
+    if (/on\s+off\s+State\/Provincial|Documented\s+Distribution\s*\(No\s+Data/i.test(combined)) continue;
 
-    // 3. Match conservation status
+    // Skip category legends listing multiple distinct statuses unless there is an explicit label
+    const distinctStatuses = new Set(
+      (combined.match(ALL_CATEGORIES_PATTERN) ?? []).map((s) => s.toLowerCase().replace(/\s+/g, ' '))
+    );
+
+    // 3. Match conservation status (skip negated phrases like "not listed as endangered")
     let status: string | null = null;
     const explicit = combined.match(EXPLICIT_PATTERN);
-    if (explicit) {
-      status = explicit[1].toLowerCase().replace(/\s+/g, ' ');
-    } else {
-      const match = combined.match(STATUS_PATTERN);
-      if (match && /(?:iucn|red\s+list|conservation|cites|wild|threatened|species)/i.test(combined)) {
-        status = match[1].toLowerCase().replace(/\s+/g, ' ');
+    if (explicit && explicit.index !== undefined) {
+      const prefix = combined.slice(Math.max(0, explicit.index - 24), explicit.index);
+      if (!/\b(?:not|never|no\s+longer)\s*$/i.test(prefix)) {
+        status = explicit[1].toLowerCase().replace(/\s+/g, ' ');
+      }
+    } else if (distinctStatuses.size <= 1) {
+      const match = combined.match(SPECIFIC_STATUS_PATTERN);
+      if (match && match.index !== undefined && /(?:iucn|red\s+list|conservation)/i.test(combined)) {
+        const prefix = combined.slice(Math.max(0, match.index - 24), match.index);
+        if (!/\b(?:not|never|no\s+longer)\s*$/i.test(prefix)) {
+          status = match[1].toLowerCase().replace(/\s+/g, ' ');
+        }
       }
     }
 
@@ -104,9 +128,13 @@ function extractConservationStatus(payload: any, species: string): ConservationS
     const descriptionMatch = snippet.match(/([^.!?]+[.!?])/);
     const description = descriptionMatch ? descriptionMatch[1].slice(0, 200) : snippet.slice(0, 200) || null;
 
-    // Extract last updated if available
-    const dateMatch = snippet.match(/(\d{4}|\d{1,2}\/\d{1,2}\/\d{2,4})/);
-    const lastUpdated = dateMatch ? dateMatch[1] : null;
+    // Extract assessment year/date only from assessment-specific context so article
+    // publication dates (e.g. "Published 2024") are never misattributed as assessment years.
+    const assessmentDateMatch =
+      snippet.match(/(?:last\s+)?(?:assessed|evaluated|reassessed|assessment\s+(?:year|date)|date\s+assessed)(?:\s+(?:for|on|in|as\s+of|under)\b[^.!?\d]{0,60}|[^.!?\d]{0,20}?)\b((?:19|20)\d{2}|\d{1,2}\/\d{1,2}\/\d{2,4})\b/i) ??
+      snippet.match(/\b((?:19|20)\d{2})\s+(?:iucn\s+)?(?:red\s+list\s+)?assessment\b/i) ??
+      snippet.match(/\b(?:iucn(?:\s+red\s+list)?|red\s+list)\s*(?:\d+\.\d+\s*)?\(\s*((?:19|20)\d{2})\s*\)/i);
+    const lastUpdated = assessmentDateMatch ? assessmentDateMatch[1] : null;
 
     bestMatch = {
       species,
@@ -162,7 +190,7 @@ export function registerConservationRoute(app: any): void {
       }
 
       // Fetch from SerpApi
-      const query = `${normalizedSpecies} IUCN status endangered protected CITES`;
+      const query = `${normalizedSpecies} conservation status IUCN CITES`;
       const payload = await serpApiSearch('google', {
         q: query,
         num: String(MAX_RESULTS),

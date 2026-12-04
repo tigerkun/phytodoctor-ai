@@ -1278,31 +1278,48 @@ const children = lineage?.filter(candidate => candidate.parentPlantId === plant?
                           <p className="text-[10px] font-mono text-[#8c765c] mt-2">{conservationNote}</p>
                         )}
                         {conservation && (
-                          conservation.status ? (
-                            <div className="mt-2">
-                              <p className="text-xs font-bold text-[#2e2117] dark:text-[#faebd7]">
-                                {conservation.status}
-                                {conservation.protected && <span className="text-[10px] font-mono text-[#8c765c] ml-2">· protected</span>}
-                                {conservation.citesListed && <span className="text-[10px] font-mono text-[#8c765c] ml-2">· CITES-listed</span>}
-                              </p>
-                              {conservation.description && (
-                                <p className="text-[11px] text-text-stone leading-snug mt-1">{conservation.description}</p>
-                              )}
-                              <a
-                                href={conservation.url}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="text-[10px] font-mono uppercase tracking-wider text-[#7a602f] dark:text-[#d4af37] hover:underline inline-flex items-center gap-1 mt-2"
-                              >
-                                {conservation.source || 'Source'} <ExternalLink size={10} aria-hidden="true" />
-                              </a>
-                              <p className="text-[9px] font-mono text-text-stone mt-1">
-                                Heuristic read of search results — confirm the listing on the source page.
-                              </p>
-                            </div>
-                          ) : (
+                          conservation.status ? (() => {
+                            const yearMatch = conservation.lastUpdated?.match(/\b((?:19|20)\d{2})\b/);
+                            const assessmentYear = yearMatch ? Number(yearMatch[1]) : null;
+                            const isOldAssessment = assessmentYear !== null && new Date().getFullYear() - assessmentYear >= 10;
+                            return (
+                              <div className="mt-2">
+                                <p className="text-xs font-bold text-[#2e2117] dark:text-[#faebd7]">
+                                  Status: <span className="capitalize">{conservation.status}</span>
+                                  {conservation.protected && <span className="text-[10px] font-mono text-[#8c765c] ml-2">· protected</span>}
+                                  {conservation.citesListed && <span className="text-[10px] font-mono text-[#8c765c] ml-2">· CITES-listed</span>}
+                                </p>
+                                {conservation.lastUpdated && (
+                                  <p className="text-[11px] font-mono text-[#6b5740] dark:text-[#d5c3a8] mt-1">
+                                    Assessment date: {conservation.lastUpdated}
+                                  </p>
+                                )}
+                                {isOldAssessment && (
+                                  <p className="text-[11px] font-medium text-[#8a4b08] dark:text-[#f2b866] mt-1">
+                                    Notice: Assessment from {assessmentYear} may not reflect the species&apos; current conservation status.
+                                  </p>
+                                )}
+                                {conservation.description && (
+                                  <p className="text-[11px] text-text-stone leading-snug mt-1">{conservation.description}</p>
+                                )}
+                                {conservation.url && (
+                                  <a
+                                    href={conservation.url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="text-[10px] font-mono uppercase tracking-wider text-[#7a602f] dark:text-[#d4af37] hover:underline inline-flex items-center gap-1 mt-2"
+                                  >
+                                    {conservation.source || 'Source'} <ExternalLink size={10} aria-hidden="true" />
+                                  </a>
+                                )}
+                                <p className="text-[9px] font-mono text-text-stone mt-1">
+                                  Heuristic read of search results — confirm the listing on the source page.
+                                </p>
+                              </div>
+                            );
+                          })() : (
                             <p className="text-[11px] text-text-stone mt-2">
-                              No conservation listing surfaced for this species — most houseplant cultivars aren't tracked.
+                              No conservation listing surfaced for this species. This does not mean the species is unthreatened.
                             </p>
                           )
                         )}

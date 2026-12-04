@@ -282,8 +282,8 @@ export default function HelpPage() {
         {/* Category bar — the way into a category without scrolling past the
             other seven. Same bazaar-tab idiom as the Market and Profile bars,
             so the app has one tab shape rather than three. */}
-        <nav aria-label="Help categories" className="-mx-4 mb-3 px-4 sm:mx-0 sm:px-0">
-          <div className="flex gap-2 overflow-x-auto pb-1">
+        <nav aria-label="Help categories" className="mb-3">
+          <div className="flex flex-wrap gap-2 overflow-x-auto pb-1">
             <button
               onClick={() => setCategory(ALL_CATEGORIES)}
               aria-current={category === ALL_CATEGORIES ? 'page' : undefined}

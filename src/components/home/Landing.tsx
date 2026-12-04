@@ -153,29 +153,29 @@ export function Landing({ onSignIn }: LandingProps) {
     <div className="w-full overflow-x-hidden text-[#2C2419] font-sans antialiased">
     <div className="relative z-10 min-h-screen w-full bg-[#FAF7F2]/95 rounded-b-3xl">
       {/* Brand Navigation Bar */}
-      <header className="sticky top-0 z-40 w-full bg-[#FAF7F2]/90 backdrop-blur-md border-b border-[#E8E1D5] px-6 py-3.5">
-        <div className="max-w-6xl mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-full bg-[#3D5A3D] text-white flex items-center justify-center font-bold text-sm shadow-xs" aria-hidden="true">
+      <header className="sticky top-0 z-40 w-full bg-[#FAF7F2]/90 backdrop-blur-md border-b border-[#E8E1D5] px-3 sm:px-6 py-3.5">
+        <div className="max-w-6xl mx-auto flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
+            <div className="w-8 h-8 rounded-full bg-[#3D5A3D] text-white flex items-center justify-center font-bold text-sm shadow-xs shrink-0" aria-hidden="true">
               🌿
             </div>
-            <span className="font-serif font-black text-lg tracking-tight text-[#2C2419]">
+            <span className="font-serif font-black text-base sm:text-lg tracking-tight text-[#2C2419] truncate">
               PhytoDoctor AI
             </span>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
             <button
               onClick={onSignIn}
               type="button"
-              className="min-h-[44px] px-4 py-2 text-xs font-mono font-bold uppercase tracking-wider text-[#3D5A3D] hover:bg-[#EAE4D9] rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3D5A3D]"
+              className="min-h-[44px] px-2.5 sm:px-4 py-2 text-xs font-mono font-bold uppercase tracking-wider text-[#3D5A3D] hover:bg-[#EAE4D9] rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3D5A3D]"
             >
               Sign In
             </button>
             <button
               onClick={onSignIn}
               type="button"
-              className="min-h-[44px] px-5 py-2.5 text-xs font-mono font-bold uppercase tracking-wider bg-[#3D5A3D] hover:bg-[#4E724E] text-white rounded-xl shadow-xs transition-all active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3D5A3D] focus-visible:ring-offset-2"
+              className="min-h-[44px] px-3 sm:px-5 py-2.5 text-xs font-mono font-bold uppercase tracking-wider bg-[#3D5A3D] hover:bg-[#4E724E] text-white rounded-xl shadow-xs transition-all active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3D5A3D] focus-visible:ring-offset-2"
             >
               Get Started
             </button>
@@ -346,7 +346,9 @@ export function Landing({ onSignIn }: LandingProps) {
               type="file"
               accept="image/*"
               onChange={handleInputChange}
-              className="sr-only"
+              tabIndex={-1}
+              aria-hidden="true"
+              className="hidden"
             />
 
             {/* Scan State 1: Dropzone Idle. The drag surface is a plain div —
