@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -128,6 +128,19 @@ export default function OnboardingTour() {
   const [open, setOpen] = useState(false);
   const [stepIndex, setStepIndex] = useState(0);
   const navigate = useNavigate();
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+
+  const finish = useCallback(() => {
+    const userId = localStorage.getItem('botanical_guardian_userId');
+    if (userId) localStorage.setItem(TOUR_KEY_PREFIX + userId, '1');
+    setOpen(false);
+    const prev = previousFocusRef.current;
+    previousFocusRef.current = null;
+    if (prev && typeof prev.focus === 'function' && document.contains(prev)) {
+      window.setTimeout(() => prev.focus(), 0);
+    }
+  }, []);
 
   useEffect(() => {
     const maybeOpen = () => {
@@ -135,6 +148,7 @@ export default function OnboardingTour() {
       const onboarded = localStorage.getItem('botanical_guardian_onboarded') === '1';
       const seen = userId && localStorage.getItem(TOUR_KEY_PREFIX + userId) === '1';
       if (onboarded && userId && !seen) {
+        previousFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
         setStepIndex(0);
         setOpen(true);
       }
@@ -147,11 +161,61 @@ export default function OnboardingTour() {
     };
   }, []);
 
-  const finish = () => {
-    const userId = localStorage.getItem('botanical_guardian_userId');
-    if (userId) localStorage.setItem(TOUR_KEY_PREFIX + userId, '1');
-    setOpen(false);
-  };
+  useEffect(() => {
+    if (!open) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    // Isolate the background shell (navigation, main content, FABs) from
+    // pointer clicks, keyboard focus, and screen-reader navigation while modal is open.
+    const appShell = document.getElementById('app-shell') as (HTMLElement & { inert: boolean }) | null;
+    const prevAriaHidden = appShell?.getAttribute('aria-hidden') ?? null;
+    const prevInert = appShell?.inert ?? false;
+    if (appShell) {
+      appShell.setAttribute('aria-hidden', 'true');
+      appShell.inert = true;
+    }
+
+    // Focus inside the modal when it opens so keyboard users land inside the dialog.
+    const focusTimer = window.setTimeout(() => {
+      dialogRef.current?.focus();
+    }, 20);
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        finish();
+        return;
+      }
+      if (e.key === 'Tab' && dialogRef.current) {
+        const focusables = Array.from(
+          dialogRef.current.querySelectorAll<HTMLElement>('button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])')
+        );
+        if (!focusables.length) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && (document.activeElement === first || document.activeElement === dialogRef.current)) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.clearTimeout(focusTimer);
+      window.removeEventListener('keydown', onKeyDown);
+      document.body.style.overflow = prevOverflow;
+      if (appShell) {
+        if (prevAriaHidden === null) appShell.removeAttribute('aria-hidden');
+        else appShell.setAttribute('aria-hidden', prevAriaHidden);
+        appShell.inert = prevInert;
+      }
+    };
+  }, [open, finish]);
 
   const goToStep = (to: string) => {
     finish();
@@ -169,16 +233,18 @@ export default function OnboardingTour() {
     <AnimatePresence>
       {open && (
         <motion.div
-          className="fixed inset-0 z-[999] flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
+          className="fixed inset-0 z-[10000] flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
           initial={{ opacity: reducedMotion ? 1 : 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: reducedMotion ? 1 : 0 }}
           role="dialog"
           aria-modal="true"
-          aria-label="Guided introduction to PhytoDoctor AI"
+          aria-labelledby="onboarding-tour-title"
         >
           <motion.div
-            className="w-full max-w-md rounded-2xl border border-white/10 shadow-2xl overflow-hidden"
+            ref={dialogRef}
+            tabIndex={-1}
+            className="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl border border-border-medium shadow-2xl focus:outline-none"
             style={{ background: 'var(--bg-primary, #10151c)', color: 'var(--text-primary, #ece7dc)' }}
             initial={reducedMotion ? false : { opacity: 0, y: 24, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -186,12 +252,13 @@ export default function OnboardingTour() {
             transition={{ duration: 0.25 }}
           >
             <div className="px-6 pt-6 pb-2 flex items-center justify-between">
-              <span className="text-[10px] font-black uppercase tracking-widest opacity-60">
+              <span className="text-[10px] font-black uppercase tracking-widest opacity-70">
                 Step {stepIndex + 1} of {STEPS.length}
               </span>
               <button
+                type="button"
                 onClick={finish}
-                className="inline-flex items-center justify-center min-h-[44px] px-2 text-xs uppercase tracking-wider opacity-60 hover:opacity-100 underline underline-offset-4"
+                className="inline-flex items-center justify-center min-h-[44px] px-2 text-xs uppercase tracking-wider opacity-75 hover:opacity-100 underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--moss)] rounded-md"
               >
                 Skip tour
               </button>
@@ -211,10 +278,10 @@ export default function OnboardingTour() {
 
             <div className="px-6 pb-6">
               <div className="flex items-center gap-3 mb-3">
-                <span className="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-[#5A9E6F]/15 text-[#5A9E6F]">
-                  <Icon size={22} />
+                <span className="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-[#5A9E6F]/15 text-[#2d5a34] dark:text-[#7ec995]">
+                  <Icon size={22} aria-hidden="true" />
                 </span>
-                <h2 className="text-xl font-semibold leading-tight">{step.title}</h2>
+                <h2 id="onboarding-tour-title" className="text-xl font-semibold leading-tight">{step.title}</h2>
               </div>
 
               <p className="text-sm leading-relaxed opacity-90">{step.body}</p>
@@ -222,48 +289,53 @@ export default function OnboardingTour() {
               <ul className="mt-4 space-y-2">
                 {step.points.map((p, i) => (
                   <li key={i} className="flex items-start gap-2 text-sm opacity-85">
-                    <ShieldCheck size={15} className="mt-0.5 shrink-0 text-[#5A9E6F]" />
+                    <ShieldCheck size={15} className="mt-0.5 shrink-0 text-[#2d5a34] dark:text-[#7ec995]" aria-hidden="true" />
                     <span>{p}</span>
                   </li>
                 ))}
               </ul>
 
-              <div className="mt-6 flex items-center justify-between gap-3">
+              <div className="mt-6 flex flex-wrap items-center justify-between gap-2">
                 <button
+                  type="button"
                   onClick={() => setStepIndex(i => Math.max(0, i - 1))}
                   disabled={stepIndex === 0}
-                  className="inline-flex items-center justify-center min-h-[44px] px-4 py-2.5 rounded-lg border border-white/15 text-sm disabled:opacity-30 hover:bg-white/5 transition-colors"
+                  className="inline-flex items-center justify-center min-h-[44px] px-4 py-2.5 rounded-lg border border-border-medium text-sm disabled:opacity-35 hover:bg-black/5 dark:hover:bg-white/5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--moss)]"
                 >
                   Back
                 </button>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center justify-end gap-2">
                   {stepIndex === 0 && (
                     <button
+                      type="button"
                       onClick={() => goToStep('/lab')}
-                      className="inline-flex items-center justify-center min-h-[44px] px-3 py-2.5 rounded-lg text-sm text-[#5A9E6F] hover:bg-[#5A9E6F]/10 transition-colors"
+                      className="inline-flex items-center justify-center min-h-[44px] px-3 py-2.5 rounded-lg text-sm font-medium text-[#2d5a34] dark:text-[#7ec995] hover:bg-[#5A9E6F]/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--moss)]"
                     >
                       Quick start: Scan plant
                     </button>
                   )}
                   {step.cta && (
                     <button
+                      type="button"
                       onClick={() => goToStep(step.cta!.to)}
-                      className="inline-flex items-center justify-center min-h-[44px] px-3 py-2.5 rounded-lg text-sm text-[#5A9E6F] hover:bg-[#5A9E6F]/10 transition-colors"
+                      className="inline-flex items-center justify-center min-h-[44px] px-3 py-2.5 rounded-lg text-sm font-medium text-[#2d5a34] dark:text-[#7ec995] hover:bg-[#5A9E6F]/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--moss)]"
                     >
                       {step.cta.label}
                     </button>
                   )}
                   {isLast ? (
                     <button
+                      type="button"
                       onClick={finish}
-                      className="inline-flex items-center justify-center min-h-[44px] px-5 py-2.5 rounded-lg bg-[#3E5C3A] hover:bg-[#4a6d46] text-white text-sm font-semibold transition-colors"
+                      className="inline-flex items-center justify-center min-h-[44px] px-5 py-2.5 rounded-lg bg-[#3E5C3A] hover:bg-[#4a6d46] text-white text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--moss)] focus-visible:ring-offset-2"
                     >
                       Enter the Conservatory
                     </button>
                   ) : (
                     <button
+                      type="button"
                       onClick={() => setStepIndex(i => Math.min(STEPS.length - 1, i + 1))}
-                      className="inline-flex items-center justify-center min-h-[44px] px-5 py-2.5 rounded-lg bg-[#3E5C3A] hover:bg-[#4a6d46] text-white text-sm font-semibold transition-colors"
+                      className="inline-flex items-center justify-center min-h-[44px] px-5 py-2.5 rounded-lg bg-[#3E5C3A] hover:bg-[#4a6d46] text-white text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--moss)] focus-visible:ring-offset-2"
                     >
                       Next
                     </button>

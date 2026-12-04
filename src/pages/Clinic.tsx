@@ -588,8 +588,8 @@ export default function Clinic() {
 
       <div className="min-h-screen text-[var(--text-bark)] relative z-[10] px-3 sm:px-6 py-6 max-w-7xl mx-auto">
         {/* Dispensary Masthead */}
-        <header className="mb-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-[var(--border-light)] pb-4">
-          <div>
+        <header className="mb-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border-b border-[var(--border-light)] pb-4">
+          <div className="min-w-0">
             <div className="flex items-center gap-2 mb-2 text-xs font-mono text-[var(--text-stone)]">
               {/* Breadcrumb links are the only way back from this page, and they
                   measured 16px tall at 390px. min-h makes the box a real 44px
@@ -614,7 +614,7 @@ export default function Clinic() {
             </h1>
           </div>
 
-          <div className="flex items-center gap-3 shrink-0 flex-wrap">
+          <div className="flex items-center gap-3 flex-wrap">
             {/* Historical Case Drawer Link */}
             <button
               type="button"
@@ -627,7 +627,8 @@ export default function Clinic() {
 
             <Link
               to="/clinic/case-study"
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[var(--bg-glass)] hover:bg-white text-[var(--text-stone)] hover:text-[var(--text-bark)] text-[10px] font-black uppercase tracking-wider border border-[var(--border-light)] transition-all min-h-[44px]"
+              aria-label="Open full-page case study archive"
+              className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[var(--bg-glass)] hover:bg-white text-[var(--text-stone)] hover:text-[var(--text-bark)] text-[10px] font-black uppercase tracking-wider border border-[var(--border-light)] transition-all min-h-[44px] min-w-[44px]"
               title="Open full-page case study archive"
             >
               <ExternalLink size={13} />

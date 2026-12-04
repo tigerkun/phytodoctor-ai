@@ -76,15 +76,12 @@ export function PlantGallery({ plants, onSelectPlant }: PlantGalleryProps) {
   return (
     <section className="py-16 px-4">
       <div className="max-w-7xl mx-auto">
-        <motion.h2
-          initial={{ opacity: 0, x: -50 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true }}
+        <h2
           className="text-4xl font-serif font-bold mb-4"
           style={{ color: theme === 'day' ? '#3D405B' : '#E8DCC8' }}
         >
           The Living Conservatory Collection
-        </motion.h2>
+        </h2>
         <motion.p
           initial={{ opacity: 0 }}
           whileInView={{ opacity: 1 }}
@@ -107,7 +104,7 @@ export function PlantGallery({ plants, onSelectPlant }: PlantGalleryProps) {
                 role="tab"
                 aria-selected={active}
                 onClick={() => setGroupTab(tab)}
-                className={`min-h-[36px] px-4 py-1.5 rounded-full text-[10px] font-mono font-black uppercase tracking-wider border transition-colors ${
+                className={`min-h-[44px] px-4 py-2 rounded-full text-[10px] font-mono font-black uppercase tracking-wider border transition-colors ${
                   active
                     ? 'border-moss bg-moss/15 text-moss'
                     : 'border-border-light text-text-stone hover:border-moss/40'

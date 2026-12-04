@@ -68,8 +68,8 @@ export default function App() {
         <ErrorBoundary>
         <SplashGate />
         <ReminderRunner />
+        <OnboardingTour />
         <Layout>
-          <OnboardingTour />
           <RoutedContent />
         </Layout>
         </ErrorBoundary>

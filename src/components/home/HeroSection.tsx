@@ -298,7 +298,7 @@ export function HeroSection({
                       setIsEditModalOpen(true);
                     }}
                     aria-label={`Edit ${plantName} profile`}
-                    className="text-xl cursor-pointer p-1 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--moss)] focus-visible:ring-offset-1"
+                    className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-xl cursor-pointer p-2 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--moss)] focus-visible:ring-offset-1"
                   >
                     <Pencil size={17} className="text-text-stone" aria-hidden="true" />
                   </motion.button>

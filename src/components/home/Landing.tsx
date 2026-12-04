@@ -260,7 +260,7 @@ export function Landing({ onSignIn }: LandingProps) {
               </span>
               <span className="flex items-center gap-1.5">
                 <CheckCircle2 size={14} className="text-[#3D5A3D]" />
-                100% On-Device Privacy
+                Local-First Plant Ledger
               </span>
               <span className="flex items-center gap-1.5">
                 <CheckCircle2 size={14} className="text-[#3D5A3D]" />
@@ -271,6 +271,7 @@ export function Landing({ onSignIn }: LandingProps) {
 
           {/* Pinterest-tier specimen diagnostic preview card on desktop */}
           <div className="lg:col-span-5 hidden lg:block">
+            <h2 className="sr-only">Specimen Diagnostic Preview</h2>
             <div className="relative p-6 rounded-3xl bg-white/95 backdrop-blur-md border border-[#DCD3C5] shadow-lg text-left">
               <div className="flex items-center justify-between pb-4 border-b border-[#E8E1D5]">
                 <div className="flex items-center gap-3">

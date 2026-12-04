@@ -642,7 +642,7 @@ export default function Assistant() {
                 value={input}
                 onChange={(e) => setInput(e.target.value.slice(0, MAX_MESSAGE_CHARS))}
                 placeholder={isListening ? 'Listening… speak now or tap mic to stop' : 'Ask about plant symptoms, watering, soil, light, or pests…'}
-                className="flex-grow pl-4 pr-24 py-3 bg-[#fbf8f1] dark:bg-[#1c241e] border border-[#a89476]/50 dark:border-[#38533e] rounded-xl text-xs sm:text-sm text-text-bark dark:text-[#f0f6f0] placeholder:text-text-muted focus:outline-none focus:border-[#d4af37] focus:ring-2 focus:ring-[#d4af37]/20 transition-all shadow-inner"
+                className="flex-grow min-h-[44px] pl-4 pr-24 py-2.5 bg-[#fbf8f1] dark:bg-[#1c241e] border border-[#a89476]/50 dark:border-[#38533e] rounded-xl text-xs sm:text-sm text-text-bark dark:text-[#f0f6f0] placeholder:text-text-muted focus:outline-none focus:border-[#d4af37] focus:ring-2 focus:ring-[#d4af37]/20 transition-all shadow-inner"
               />
               
               {/* Voice Input Toggle */}

@@ -121,10 +121,13 @@ function ProvenanceBadge({ provenance }: { provenance: any }) {
 
   return (
     <div className="group relative inline-block">
-      <span className={`px-2.5 py-1 border rounded-md text-[10px] font-black uppercase tracking-wider font-mono cursor-help ${chip}`}>
+      <span
+        tabIndex={0}
+        className={`inline-block px-2.5 py-1 border rounded-md text-[10px] font-black uppercase tracking-wider font-mono cursor-help focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--moss)] ${chip}`}
+      >
         {label}
       </span>
-      <div className="absolute z-20 left-0 top-full mt-2 w-72 p-3 rounded-lg bg-bg-primary border border-border-medium shadow-lg opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity">
+      <div className="absolute z-20 left-0 top-full mt-2 w-72 p-3 rounded-lg bg-bg-primary border border-border-medium shadow-lg opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 pointer-events-none transition-opacity">
         <p className="text-[10px] font-mono uppercase tracking-wider text-text-muted mb-1.5">{checkLine}</p>
         {(provenance.reasons || []).map((r: string, i: number) => (
           <p key={i} className="text-[11px] text-text-stone leading-snug">· {r}</p>
@@ -793,7 +796,7 @@ export default function BotanicalLab() {
           </div>
 
           <div className="flex flex-wrap items-center gap-3 sm:gap-4 w-full lg:w-auto min-w-0">
-            <div className="bg-bg-secondary p-1 rounded-2xl sm:rounded-full flex flex-wrap sm:flex-nowrap justify-center gap-1 relative border border-border-light shadow-sm max-w-full">
+            <div className="bg-bg-secondary p-1 rounded-2xl lg:rounded-full flex flex-wrap lg:flex-nowrap justify-center gap-1 relative border border-border-light shadow-sm max-w-full">
               {(['dex', 'sanctuary', 'pathology', 'history'] as const).map((tab) => (
                 <button
                   key={tab}
@@ -1299,7 +1302,7 @@ export default function BotanicalLab() {
                                     🏆
                                   </div>
                                   <div>
-                                    <h4 className="text-[11px] font-black text-text-bark uppercase tracking-wider font-mono">Indexed to Sanctuary</h4>
+                                    <h3 className="text-[11px] font-black text-text-bark uppercase tracking-wider font-mono">Indexed to Sanctuary</h3>
                                     <p className="text-[10px] text-text-muted">Specimen registered and rewards claimed!</p>
                                   </div>
                                 </div>
@@ -1315,9 +1318,9 @@ export default function BotanicalLab() {
                                 Keeper's one-tap word against the metadata. */}
                             {provenanceHold && (
                               <div className={`p-4 rounded-2xl border ${attested ? 'border-emerald-500/30 bg-emerald-500/5' : 'border-amber-500/40 bg-amber-500/5'}`}>
-                                <h4 className="text-[11px] font-black text-text-bark uppercase tracking-wider font-mono mb-1.5">
+                                <h3 className="text-[11px] font-black text-text-bark uppercase tracking-wider font-mono mb-1.5">
                                   {attested ? '✓ Origin confirmed by you' : '⚠ Provenance unverified — reward held'}
-                                </h4>
+                                </h3>
                                 <p className="text-xs text-text-stone leading-relaxed">
                                   {provenanceHold.verdict === 'likely_synthetic'
                                     ? 'This photo carries signs it was generated or taken from the web, so its seed reward is being held. If you took it yourself, say so below and the full reward is released — the diagnosis itself was never affected.'
@@ -1348,9 +1351,9 @@ export default function BotanicalLab() {
                                 at the instant the result becomes worth keeping. */}
                             {guestHoldout && (
                               <div className="p-4 sm:p-5 rounded-2xl border border-gold/40 bg-gold/10">
-                                <h4 className="text-[11px] font-black text-text-bark uppercase tracking-wider font-mono mb-1.5">
+                                <h3 className="text-[11px] font-black text-text-bark uppercase tracking-wider font-mono mb-1.5">
                                   🔖 Keep this specimen
-                                </h4>
+                                </h3>
                                 <p className="text-xs text-text-stone leading-relaxed">
                                   Sanctuaries are where the streak, the seeds and the collection live. A
                                   free account keeps this diagnosis — 3 scans a day, versus 2 as a guest.

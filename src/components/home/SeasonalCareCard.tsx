@@ -111,9 +111,9 @@ export default function SeasonalCareCard() {
     >
       <div className="flex items-center gap-2 mb-1.5">
         <CalendarDays size={14} className="text-[#c5a059]" aria-hidden="true" />
-        <h4 className="font-serif font-bold text-sm text-[#2e2117] dark:text-[#faebd7]">
+        <h2 className="font-serif font-bold text-sm text-[#2e2117] dark:text-[#faebd7]">
           Seasonal care — {season}
-        </h4>
+        </h2>
       </div>
       <p className="text-[10px] font-mono text-[#8c765c] mb-2">
         {season} · northern-hemisphere calendar · {climate} climate{zones.length === 0 && ' (assumed — set a hardiness zone on a plant to refine)'}

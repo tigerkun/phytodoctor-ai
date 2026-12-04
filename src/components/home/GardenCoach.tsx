@@ -267,7 +267,7 @@ export function GardenCoach({ selectedPlant, weather, onRefreshProfile }: Garden
         </div>
 
         <nav aria-label="Head gardener's dispatches" className="lg:hidden mb-5">
-          <div className="flex gap-2 overflow-x-auto pb-1">
+          <div className="flex flex-wrap gap-2 overflow-x-auto pb-1">
             {DISPATCH_FOLIOS.map(({ id, label }) => (
               <button
                 key={id}

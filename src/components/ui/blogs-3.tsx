@@ -165,7 +165,7 @@ export function BlogsSection() {
         </p>
       </div>
       <div className="my-4 h-px w-full bg-[#8c7355]/30" />
-      <div className="z-10 grid md:grid-cols-2 lg:grid-cols-3">
+      <div className="z-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
         {blogs.map((blog) => (
           <BlogCard {...blog} key={blog.title} />
         ))}
@@ -190,7 +190,7 @@ function BlogCard({
       target="_blank"
       rel="noreferrer"
       className={cn(
-        'rounded-lg group flex flex-col gap-2 p-3 min-h-[44px] hover:bg-[#8c7355]/8 active:bg-[#8c7355]/12',
+        'min-w-0 w-full rounded-lg group flex flex-col gap-2 p-3 min-h-[44px] hover:bg-[#8c7355]/8 active:bg-[#8c7355]/12',
         className,
       )}
     >

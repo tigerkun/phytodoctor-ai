@@ -67,7 +67,7 @@ export function Sidebar() {
             type="button"
             onClick={goBack}
             aria-label={back.label}
-            className="flex items-center gap-2 py-1.5 px-2.5 rounded-lg text-xs font-mono font-medium text-text-secondary hover:text-text-primary hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
+            className="flex min-h-[44px] items-center gap-2 py-2 px-2.5 rounded-lg text-xs font-mono font-medium text-text-secondary hover:text-text-primary hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
           >
             <ChevronLeft size={16} aria-hidden="true" />
             <span className="truncate">{back.label}</span>
@@ -90,7 +90,7 @@ export function Sidebar() {
                   key={item.path}
                   to={item.path}
                   end={item.path === '/'}
-                  className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all relative group ${
+                  className={`flex min-h-[44px] items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all relative group ${
                     active
                       ? 'bg-moss/15 text-moss font-semibold shadow-xs'
                       : 'text-text-secondary hover:text-text-bark dark:hover:text-[#FAF7F2] hover:bg-black/5 dark:hover:bg-white/5'
@@ -126,7 +126,7 @@ export function Sidebar() {
             <NavLink
               to="/clinic"
               className={({ isActive }) =>
-                `flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium transition-colors ${
+                `flex min-h-[44px] items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium transition-colors ${
                   isActive
                     ? 'bg-moss/15 text-moss font-semibold'
                     : 'text-text-secondary hover:text-text-bark dark:hover:text-[#FAF7F2] hover:bg-black/5 dark:hover:bg-white/5'
@@ -140,7 +140,7 @@ export function Sidebar() {
             <NavLink
               to="/assistant"
               className={({ isActive }) =>
-                `flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium transition-colors ${
+                `flex min-h-[44px] items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium transition-colors ${
                   isActive
                     ? 'bg-moss/15 text-moss font-semibold'
                     : 'text-text-secondary hover:text-text-bark dark:hover:text-[#FAF7F2] hover:bg-black/5 dark:hover:bg-white/5'
@@ -157,7 +157,7 @@ export function Sidebar() {
         <div className="pt-1">
           <NavLink
             to="/lab"
-            className="flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-moss text-white font-medium text-xs tracking-wide shadow-xs hover:bg-[#324f32] active:scale-[0.98] transition-all"
+            className="flex min-h-[44px] items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-moss text-white font-medium text-xs tracking-wide shadow-xs hover:bg-[#324f32] active:scale-[0.98] transition-all"
           >
             <PlusCircle size={16} aria-hidden="true" />
             <span>Scan Specimen</span>

@@ -18,6 +18,12 @@ export default function RouteAnnouncer() {
   const isFirstRender = useRef(true);
 
   useEffect(() => {
+    const title = pageTitle(location.pathname);
+    document.title =
+      location.pathname === '/'
+        ? 'PhytoDoctor AI | Botanical Diagnosis Lab'
+        : `${title} — PhytoDoctor AI`;
+
     // Silent on arrival. A cold start has nothing to compare the page against,
     // and the focus move below would land before the page has rendered.
     if (isFirstRender.current) {
@@ -25,7 +31,7 @@ export default function RouteAnnouncer() {
       return;
     }
 
-    setMessage(`${pageTitle(location.pathname)} loaded`);
+    setMessage(`${title} loaded`);
 
     // Focus the new page so the next Tab starts from its top rather than from
     // wherever the old page left the caret. preventScroll keeps this from

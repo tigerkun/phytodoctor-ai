@@ -135,7 +135,7 @@ export function LocationBar({
         {/* role="status": the hint doubles as the error line in the editor,
             and an error arriving after the save attempt must be announced. */}
         <p role="status" className="w-full text-xs leading-relaxed text-text-stone sm:col-span-2">
-          {error || 'Used for weather, watering advice and site reports. Nothing is shared with anyone.'}
+          {error || 'Saved locally on your device. City lookups use OpenStreetMap Nominatim and weather forecasts use Open-Meteo.'}
         </p>
       </motion.form>
     </div>

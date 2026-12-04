@@ -53,12 +53,12 @@ export function NavigationBar({ className }: { className?: string } = {}) {
           <button
             aria-label="Go to home"
             onClick={() => transitionTo('/', 'Home')}
-            className="flex min-h-11 items-center gap-2 cursor-pointer transition-colors hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-moss"
+            className="flex min-w-0 min-h-11 items-center gap-2 cursor-pointer transition-colors hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-moss"
             style={{ color: 'var(--text-primary)' }}
           >
             <img src="/icon.svg" alt="" aria-hidden="true" className="w-7 h-7 rounded-lg shrink-0 object-contain shadow-xs" />
             <Leaf size={20} aria-hidden="true" className="text-moss shrink-0 sr-only" />
-            <span className="font-serif text-xl font-bold relative">PhytoDoctor</span>
+            <span className="font-serif text-base sm:text-xl font-bold truncate relative">PhytoDoctor</span>
           </button>
         </div>
 
@@ -88,12 +88,12 @@ export function NavigationBar({ className }: { className?: string } = {}) {
         </nav>
 
         {/* Right Cluster */}
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2 sm:gap-4 shrink-0">
           {/* Enhanced Day/Night Toggle */}
           <button
             aria-label={theme === 'day' ? 'Switch to night theme' : 'Switch to day theme'}
             onClick={toggleTheme}
-            className="inline-flex min-h-11 items-center gap-1.5 px-2.5 rounded-[var(--radius-sm)] border border-border-light text-text-bark hover:bg-bg-tertiary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-moss text-xs font-medium"
+            className="inline-flex min-h-11 min-w-11 justify-center items-center gap-1.5 px-2.5 rounded-[var(--radius-sm)] border border-border-light text-text-bark hover:bg-bg-tertiary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-moss text-xs font-medium"
             title={isAutomatic ? 'Theme: Auto (tap to switch)' : 'Theme: Manual (tap to switch)'}
           >
             {theme === 'day' ? <Moon size={16} aria-hidden="true" /> : <Sun size={16} aria-hidden="true" />}

@@ -310,20 +310,36 @@ export default function HelpPage() {
         </p>
 
         {resultCount === 0 && (
-          <div className="rounded-xl border border-white/10 p-6 text-sm opacity-80 mb-6">
+          <div className="rounded-xl border border-white/10 p-6 text-sm mb-6 space-y-3">
             {query ? (
               <>
-                Nothing matches “{query}”
-                {category !== ALL_CATEGORIES && <> in {category}</>}. Try a broader word
-                {category !== ALL_CATEGORIES && (
-                  <>
-                    , or tap <b className="opacity-100">All</b> to search every category
-                  </>
-                )}{' '}
-                — or ask the Assistant inside the app.
+                <p className="font-semibold">No articles found for this search.</p>
+                <p className="opacity-85">
+                  Nothing matches “{query}”
+                  {category !== ALL_CATEGORIES && <> in <b>{category}</b></>}. Try a different keyword or clear the search.
+                </p>
+                <div className="flex flex-wrap items-center gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => { setQuery(''); setCategory(ALL_CATEGORIES); }}
+                    className="min-h-[44px] px-4 py-2 rounded-lg bg-[var(--moss-deep)] text-white text-xs font-bold uppercase tracking-wider hover:opacity-90 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--moss)]"
+                  >
+                    Clear search
+                  </button>
+                  {['seeds', 'scan', 'weather', 'privacy'].map((term) => (
+                    <button
+                      key={term}
+                      type="button"
+                      onClick={() => { setCategory(ALL_CATEGORIES); setQuery(term); }}
+                      className="min-h-[44px] px-3 py-2 rounded-lg border border-border-light bg-bg-secondary text-xs font-medium hover:bg-bg-tertiary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--moss)]"
+                    >
+                      Try “{term}”
+                    </button>
+                  ))}
+                </div>
               </>
             ) : (
-              'No answers in this category yet.'
+              <p className="opacity-85">No answers in {category !== ALL_CATEGORIES ? category : 'this category'} yet.</p>
             )}
           </div>
         )}

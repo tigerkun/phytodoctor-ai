@@ -78,7 +78,7 @@ const OTHER_ROUTE_TITLES: Record<string, string> = {
   '/clinic': 'The Clinic',
   '/profile': 'Your profile',
   '/settings': 'Sanctuary Settings',
-  '/assistant': 'The Master Gardener',
+  '/assistant': 'Gardener AI',
   '/audit': 'System audit',
 };
 

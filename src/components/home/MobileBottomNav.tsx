@@ -31,22 +31,21 @@ export default function MobileBottomNav() {
             // bar. This is the full name, so a screen reader says "Care-Off
             // Arena" rather than the four letters that fit at that size.
             aria-label={item.label}
-            className="relative flex min-w-0 flex-1 flex-col items-center justify-center rounded-2xl py-1.5 px-1 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+            className="relative flex min-h-[44px] min-w-0 flex-1 flex-col items-center justify-center rounded-2xl py-1.5 px-1 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
             style={{
               color: active
                 ? 'var(--accent)'
                 : 'var(--text-secondary)'
             }}
           >
-            <motion.div
-              whileTap={{ scale: 0.98 }}
-              className="relative z-10 flex flex-col items-center gap-1"
+            <div
+              className="relative z-10 flex flex-col items-center gap-1 transition-transform duration-100 active:scale-[0.98]"
             >
               <Icon size={18} aria-hidden="true" className={active ? 'stroke-[2.5]' : 'stroke-[1.8]'} />
               <span aria-hidden="true" className="whitespace-nowrap text-[8px] font-black uppercase tracking-[0.08em] font-sans">
                 {item.short}
               </span>
-            </motion.div>
+            </div>
 
             {active && (
               <motion.div
@@ -68,20 +67,19 @@ export default function MobileBottomNav() {
       <button
         onClick={toggleTheme}
         aria-label={theme === 'day' ? 'Switch to night theme' : 'Switch to day theme'}
-        className="relative flex min-w-0 flex-1 flex-col items-center justify-center rounded-2xl py-1.5 px-1 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+        className="relative flex min-h-[44px] min-w-0 flex-1 flex-col items-center justify-center rounded-2xl py-1.5 px-1 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
         style={{
           color: 'var(--text-secondary)'
         }}
       >
-        <motion.div
-          whileTap={{ scale: 0.98 }}
-          className="relative z-10 flex flex-col items-center gap-1"
+        <div
+          className="relative z-10 flex flex-col items-center gap-1 transition-transform duration-100 active:scale-[0.98]"
         >
           {theme === 'day' ? <Moon size={18} aria-hidden="true" className="stroke-[1.8]" /> : <Sun size={18} aria-hidden="true" className="stroke-[1.8]" />}
           <span aria-hidden="true" className="whitespace-nowrap text-[8px] font-black uppercase tracking-[0.08em] font-sans">
             {theme === 'day' ? 'Night' : 'Day'}
           </span>
-        </motion.div>
+        </div>
       </button>
     </nav>
   );

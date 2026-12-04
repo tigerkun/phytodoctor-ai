@@ -240,6 +240,7 @@ export default function HomePage() {
         {/* Hero Section */}
         {plantsLoading && dbPlants.length === 0 ? (
           <div className="max-w-7xl mx-auto px-4 pt-12 pb-20">
+            <h1 className="sr-only">Your Botanical Sanctuary</h1>
             <SkeletonList rows={3} />
           </div>
         ) : (

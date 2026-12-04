@@ -216,7 +216,7 @@ MagneticButton.displayName = "MagneticButton";
 const MarqueeItem = () => (
   <div className="flex items-center space-x-12 px-6">
     <span>AI Plant Doctor</span> <span className="text-[#8FB58F]">✦</span>
-    <span>On-Device Privacy</span> <span className="text-[#C5A059]">✦</span>
+    <span>Local-First Records</span> <span className="text-[#C5A059]">✦</span>
     <span>PhytoCards</span> <span className="text-[#8FB58F]">✦</span>
     <span>Care-Off Arena</span> <span className="text-[#C5A059]">✦</span>
     <span>Living Conservatory</span> <span className="text-[#8FB58F]">✦</span>
