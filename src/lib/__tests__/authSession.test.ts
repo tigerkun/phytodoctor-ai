@@ -156,5 +156,10 @@ describe('authSession mode separation', () => {
     const floatingSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/components/FloatingAssistant.tsx'), 'utf8');
     expect(assistantSrc).toContain('Gardener AI chat requires a signed-in Sanctuary account');
     expect(floatingSrc).toContain('Sign in with a Sanctuary account to use Gardener AI chat.');
+
+    // Home dashboard delegates plant loading to PlantService.fetchPlants so guest/local plants persist on reload
+    const homeSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/pages/Home.tsx'), 'utf8');
+    expect(homeSrc).toContain('PlantService.fetchPlants()');
+    expect(homeSrc).not.toMatch(/\.from\(['"]plants['"]\)/);
   });
 });

@@ -22,9 +22,7 @@ import { SkeletonList } from '@/components/feedback/Skeleton';
 import { useGeolocation } from '@/hooks/useGeolocation';
 import { resolveWeatherPlace } from '@/utils/geocode';
 import { getPlantPhoto } from '@/utils/plantImage';
-import { supabase } from '@/lib/supabase';
-import { postgresToPlant, onPlantsChange, PlantService } from '@/services/plantService';
-import { StorageService } from '@/services/storageService';
+import { onPlantsChange, PlantService } from '@/services/plantService';
 import type { Plant, SoilType } from '@/types';
 
 import { usePageTransition } from '@/components/home/PageTransitionContext';
@@ -61,26 +59,12 @@ export default function HomePage() {
   const [plantsLoading, setPlantsLoading] = useState(true);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
 
-  const fetchPlantsFromSupabase = useCallback(async () => {
+  const fetchPlants = useCallback(async () => {
     try {
-      if (supabase) {
-        try {
-          const { data, error } = await supabase
-            .from('plants')
-            .select('*')
-            .order('created_at', { ascending: false });
-
-          if (error) throw error;
-          if (data) {
-            const mapped = data.map(postgresToPlant);
-            setDbPlants(mapped);
-            return;
-          }
-        } catch (err) {
-          console.error('[Home] Failed to fetch plants from Supabase:', err);
-        }
-      }
-      // Fallback if offline / local-only
+      const list = await PlantService.fetchPlants();
+      setDbPlants(list);
+    } catch (err) {
+      console.error('[Home] Failed to load plants:', err);
       const local = await db.plants.where('userId').equals(userId).toArray();
       setDbPlants(local);
     } finally {
@@ -89,13 +73,13 @@ export default function HomePage() {
   }, [userId]);
 
   useEffect(() => {
-    fetchPlantsFromSupabase();
+    fetchPlants();
     // Subscribe to real-time plant changes (inserts, updates, deletes)
     const unsubscribe = onPlantsChange((updatedPlants) => {
       setDbPlants(updatedPlants);
     });
     return () => unsubscribe();
-  }, [fetchPlantsFromSupabase]);
+  }, [fetchPlants]);
 
   // The refresh key is in the deps on purpose: a care action updates the
   // profile through a service the live query doesn't observe, so bumping the
