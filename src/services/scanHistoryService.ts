@@ -1,4 +1,5 @@
 import type { ScanReport } from './geminiService';
+import { authHeaders, hasCloudAuth } from '../lib/authSession';
 
 /**
  * Read access to the backend's scan-report archive (Phase 3).
@@ -26,9 +27,13 @@ export interface ScanHistoryPage {
 }
 
 export async function fetchScanHistory(limit = 20, offset = 0): Promise<ScanHistoryPage> {
+  if (!hasCloudAuth()) {
+    throw new Error('SIGN_IN_REQUIRED');
+  }
+
   const response = await fetch(`/api/scan-history?limit=${limit}&offset=${offset}`, {
     headers: {
-      Authorization: `Bearer ${localStorage.getItem('botanical_guardian_auth_token') || ''}`,
+      ...authHeaders(),
     },
   });
 

@@ -118,6 +118,7 @@ export default function HomePage() {
         healthScore: p.guardianScore || 50,
         lastWatered: p.updatedAt ? new Date(p.updatedAt) : new Date(p.createdAt || Date.now()),
         image: getPlantPhoto(p.photoUrl, p.species),
+        photoUrl: p.photoUrl,
         lastPhoto: p.checkInTime ? `Analyzed ${p.checkInTime}` : 'Never analyzed',
         milestones: p.milestoneLog,
         // Dashboard fields (gardenDashboardService reads these):
@@ -250,7 +251,7 @@ export default function HomePage() {
             plantSpecies={selectedPlant?.species || ''}
             healthScore={selectedPlant?.healthScore || 0}
             lastAnalyzed={selectedPlant?.lastPhoto || ''}
-            photoUrl={getPlantPhoto(selectedPlant?.image || selectedPlant?.photoUrl, selectedPlant?.species)}
+            photoUrl={selectedPlant?.photoUrl || getPlantPhoto(selectedPlant?.image || selectedPlant?.photoUrl, selectedPlant?.species)}
             profile={profile}
             totalPlants={mappedPlants.length}
             plantIndex={selectedPlantIndex}

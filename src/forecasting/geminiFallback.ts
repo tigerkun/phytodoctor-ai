@@ -1,5 +1,6 @@
 import type { ForecastInput, ForecastResult } from './ruleEngine';
 import { TelemetryService } from '../services/telemetryService';
+import { authHeaders, hasCloudAuth } from '../lib/authSession';
 
 export async function geminiForecast(
   input: ForecastInput,
@@ -9,14 +10,18 @@ export async function geminiForecast(
   if (ruleResult.confidence >= 60) {
     return ruleResult; 
   }
-  
+
+  if (!hasCloudAuth()) {
+    return ruleResult;
+  }
+
   try {
     await TelemetryService.log('gemini_hit', 'Request Initiated', input.plant.species);
     const response = await fetch('/api/guardian/predict', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${localStorage.getItem('botanical_guardian_auth_token') || ''}`,
+        ...authHeaders(),
       },
       body: JSON.stringify({
         species: input.plant.species,

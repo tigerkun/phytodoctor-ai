@@ -1,6 +1,11 @@
 import { supabase } from '../lib/supabase';
 import { db } from '../db/database';
 import { GameService } from './gameService';
+import {
+  StorageService,
+  extractStorageObjectPath,
+  isOwnedStoragePath,
+} from './storageService';
 import type { Plant, SoilType, PotMaterial } from '../types';
 
 /**
@@ -492,11 +497,49 @@ export const PlantService = {
   },
 
   /**
-   * Deletes a plant by ID in Supabase Postgres and mirrors locally.
+   * Deletes a plant by ID in Supabase Postgres, clears local Dexie mirrors,
+   * and removes any unshared owned photos from private storage (queueing
+   * transient storage failures for retry).
    */
-  async deletePlant(id: string): Promise<void> {
-    const client = (await resolveCloudSession()).cloud ? supabase : null;
+  async deletePlant(id: string): Promise<{ remoteCleanupOk: boolean; pendingPaths: string[] }> {
+    const session = await resolveCloudSession();
+    const client = session.cloud ? supabase : null;
+
+    // Collect photo refs before removing rows locally or in Postgres.
+    const candidatePhotoRefs = new Set<string>();
+    try {
+      const localPlant = await db.plants.get(id);
+      if (localPlant?.photoUrl) candidatePhotoRefs.add(localPlant.photoUrl);
+    } catch {
+      // Defensive: Dexie may be partially mocked or unavailable
+    }
+
+    try {
+      const checkinQuery = db.checkins.where('plantId').equals(id) as unknown as {
+        toArray?: () => Promise<Array<{ photoUrl?: string }>>;
+      };
+      if (typeof checkinQuery?.toArray === 'function') {
+        const localCheckins = await checkinQuery.toArray();
+        for (const c of localCheckins) {
+          if (c?.photoUrl) candidatePhotoRefs.add(c.photoUrl);
+        }
+      }
+    } catch {
+      // Defensive: continue deletion even if local check-in read fails
+    }
+
     if (client) {
+      try {
+        const { data } = await client
+          .from('plants')
+          .select('id, photo_url')
+          .eq('id', id);
+        const row = Array.isArray(data) ? data[0] : data;
+        if (row?.photo_url) candidatePhotoRefs.add(row.photo_url);
+      } catch {
+        // Proceed with deletion even if remote photo lookup fails
+      }
+
       const { error } = await client
         .from('plants')
         .delete()
@@ -539,7 +582,76 @@ export const PlantService = {
       }
     }
 
+    // Do not delete shared objects still referenced by another surviving plant or check-in.
+    const stillReferencedRefs = new Set<string>();
+    const stillReferencedPaths = new Set<string>();
+    const recordStillReferenced = (ref?: string | null) => {
+      if (!ref) return;
+      stillReferencedRefs.add(ref);
+      const storagePath = extractStorageObjectPath(ref);
+      if (storagePath) stillReferencedPaths.add(storagePath);
+    };
+
+    try {
+      const plantQuery = db.plants.where('userId').equals(GameService.getUserId()) as unknown as {
+        toArray?: () => Promise<Plant[]>;
+      };
+      if (typeof plantQuery?.toArray === 'function') {
+        const remainingPlants = await plantQuery.toArray();
+        for (const p of remainingPlants) {
+          if (p.id !== id) recordStillReferenced(p.photoUrl);
+        }
+      }
+    } catch {
+      // Defensive
+    }
+
+    try {
+      if (typeof (db.checkins as any).toArray === 'function') {
+        const remainingCheckins = await db.checkins.toArray();
+        for (const c of remainingCheckins) {
+          if (c.plantId !== id) recordStillReferenced(c.photoUrl);
+        }
+      }
+    } catch {
+      // Defensive
+    }
+
+    const storagePathsToDelete: string[] = [];
+    for (const ref of candidatePhotoRefs) {
+      if (!ref || stillReferencedRefs.has(ref)) continue;
+
+      if (ref.startsWith('local://photos/')) {
+        const localPhotoId = ref.slice('local://photos/'.length).trim();
+        if (localPhotoId && typeof (db.photos as any)?.delete === 'function') {
+          try {
+            await db.photos.delete(localPhotoId);
+          } catch (e) {
+            console.warn(`[PlantService] failed to delete local photo ${localPhotoId}:`, e);
+          }
+        }
+        continue;
+      }
+
+      const objectPath = extractStorageObjectPath(ref);
+      if (objectPath && !stillReferencedPaths.has(objectPath)) {
+        storagePathsToDelete.push(objectPath);
+      }
+    }
+
+    let remoteCleanupOk = true;
+    let pendingPaths: string[] = [];
+    if (session.cloud && session.userId && storagePathsToDelete.length > 0) {
+      const ownedPaths = storagePathsToDelete.filter((p) => isOwnedStoragePath(p, session.userId!));
+      if (ownedPaths.length > 0) {
+        const res = await StorageService.deleteOwnedPhotos(ownedPaths, session.userId);
+        remoteCleanupOk = res.ok;
+        pendingPaths = res.failedPaths;
+      }
+    }
+
     const all = await this.fetchPlants();
     notifySubscribers(all);
+    return { remoteCleanupOk, pendingPaths };
   },
 };

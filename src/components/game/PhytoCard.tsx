@@ -2,6 +2,7 @@ import React from 'react';
 import { Shield, Sword, Heart, Zap, Star, Lock, Crown, ZapOff, Sun } from 'lucide-react';
 import type { PhytoCard as CardType, GrowthStage, Plant } from '../../db/database';
 import { getPlantPhoto } from '../../utils/plantImage';
+import { PlantPhoto } from '../PlantPhoto';
 
 interface Props {
   card: CardType;
@@ -136,8 +137,9 @@ const PhytoCard: React.FC<Props> = ({ card, plant, activeTheme, activeFlair, siz
          {/* Base Photo Layer with AI-Style Filters */}
          {(plant?.photoUrl || getPlantPhoto(card.species)) ? (
             <div className="absolute inset-0 z-0">
-               <img 
-                 src={card.altArt || plant?.photoUrl || getPlantPhoto(card.species)} 
+               <PlantPhoto
+                 photoUrl={card.altArt || plant?.photoUrl}
+                 speciesName={card.species}
                  alt={card.commonName}
                  className={`w-full h-full object-cover transition-all duration-1000 group-hover:scale-110 ${artStyles[card.rarity]}`}
                  style={{ 

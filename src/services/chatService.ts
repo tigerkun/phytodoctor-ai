@@ -1,4 +1,5 @@
 import type { GardenContext } from '../lib/assistantContext';
+import { authHeaders, cloudSignInRequiredMessage, hasCloudAuth } from '../lib/authSession';
 
 export interface Message {
   role: 'user' | 'model';
@@ -6,12 +7,17 @@ export interface Message {
 }
 
 export async function chatWithGardener(messages: Message[], garden?: GardenContext): Promise<string> {
+  if (!hasCloudAuth()) {
+    const err = new Error(cloudSignInRequiredMessage('Gardener AI cloud chat'));
+    (err as any).code = 'SIGN_IN_REQUIRED';
+    throw err;
+  }
   try {
     const response = await fetch("/api/chat", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${localStorage.getItem('botanical_guardian_auth_token') || ''}`,
+        ...authHeaders(),
       },
       body: JSON.stringify(garden ? { messages, garden } : { messages }),
     });

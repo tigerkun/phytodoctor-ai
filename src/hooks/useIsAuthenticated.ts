@@ -1,27 +1,26 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
+import { clearLegacySyntheticToken, hasCloudAuth, hasEnteredSanctuary } from '../lib/authSession';
 
 /**
- * Single source of truth for "is someone signed in", live across the session.
- *
- * Two auth modes exist: Supabase sessions (the deployed app) and the local
- * token mode (self-hosted/no-Supabase builds). Both reduce to a boolean here
- * so route guards and feature gates -- like the guest scan lane -- never
- * disagree about who is holding the page.
+ * Single source of truth for whether the visitor has an active app session
+ * ('supabase', 'guest', or 'local') so local-first routes keep working while
+ * synthetic tokens are never accepted as cloud Bearer credentials.
  */
 export function useIsAuthenticated(): boolean {
-  const [authed, setAuthed] = useState<boolean>(() =>
-    Boolean(localStorage.getItem('botanical_guardian_auth_token'))
-  );
+  const [authed, setAuthed] = useState<boolean>(() => {
+    clearLegacySyntheticToken();
+    return hasEnteredSanctuary();
+  });
 
   useEffect(() => {
     let mounted = true;
     if (supabase) {
       supabase.auth.getSession().then(({ data: { session } }) => {
-        if (mounted) setAuthed(Boolean(session || localStorage.getItem('botanical_guardian_auth_token')));
+        if (mounted) setAuthed(Boolean(session || hasEnteredSanctuary()));
       }).catch(() => {});
       const { data } = supabase.auth.onAuthStateChange((_event, session) => {
-        setAuthed(Boolean(session || localStorage.getItem('botanical_guardian_auth_token')));
+        if (mounted) setAuthed(Boolean(session || hasEnteredSanctuary()));
       });
       return () => {
         mounted = false;
@@ -32,4 +31,31 @@ export function useIsAuthenticated(): boolean {
   }, []);
 
   return authed;
+}
+
+/**
+ * True only when a cloud-backed API session is present (live Supabase JWT when
+ * Supabase is configured, or any active local session when Supabase is disabled).
+ */
+export function useHasCloudAuth(): boolean {
+  const [cloudAuthed, setCloudAuthed] = useState<boolean>(() => hasCloudAuth());
+
+  useEffect(() => {
+    let mounted = true;
+    if (supabase) {
+      supabase.auth.getSession().then(({ data: { session } }) => {
+        if (mounted) setCloudAuthed(Boolean(session?.access_token) || hasCloudAuth());
+      }).catch(() => {});
+      const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+        if (mounted) setCloudAuthed(Boolean(session?.access_token) || hasCloudAuth());
+      });
+      return () => {
+        mounted = false;
+        data.subscription.unsubscribe();
+      };
+    }
+    return () => { mounted = false; };
+  }, []);
+
+  return cloudAuthed;
 }

@@ -22,6 +22,7 @@ import { CoverflowCarousel } from '../components/ui/coverflow-carousel';
 import TeamLanyardRail from '../components/ui/team-lanyard-rail';
 import type { LanyardMember } from '../components/ui/team-lanyard-rail';
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
+import { authHeaders, hasCloudAuth } from '../lib/authSession';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db/database';
 import { GameService } from '../services/gameService';
@@ -1472,16 +1473,18 @@ function RequestBoard({ notify }: { userId: string; notify: (ok: boolean, msg: s
   const [loadNonce, setLoadNonce] = useState(0);
   const nameRef = useRef<HTMLInputElement>(null);
 
-  const authHeader = (): Record<string, string> => {
-    const token = localStorage.getItem('botanical_guardian_auth_token');
-    return token ? { Authorization: 'Bearer ' + token } : {};
-  };
+  const authHeader = (): Record<string, string> => authHeaders();
 
   // A failed read used to be indistinguishable from an empty board. This
   // caught every error, and on a non-ok response did nothing at all, so a 500
   // and a genuinely empty board both rendered the same bare sentence. The two
   // need different UI: one is a dead end, the other is an invitation.
   const load = async () => {
+    if (!hasCloudAuth()) {
+      setLoadError('Sign in with a Sanctuary account to view the shared request board.');
+      setLoaded(true);
+      return;
+    }
     try {
       const r = await fetch('/api/market/requests', { headers: authHeader() });
       if (!r.ok) {
@@ -1504,7 +1507,7 @@ function RequestBoard({ notify }: { userId: string; notify: (ok: boolean, msg: s
 
   const submit = async () => {
     if (name.trim().length < 3) { notify(false, 'Tell us what to stock — at least 3 characters.'); return; }
-    if (!localStorage.getItem('botanical_guardian_auth_token')) { notify(false, 'Sign in to ask the bazaar.'); return; }
+    if (!hasCloudAuth()) { notify(false, 'Sign in with a Sanctuary account to ask the bazaar.'); return; }
     setBusy(true);
     try {
       const r = await fetch('/api/market/request', {

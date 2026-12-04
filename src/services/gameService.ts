@@ -4,6 +4,7 @@ import { ECONOMY_CONFIG, SEED_MULTIPLIERS, MARKETPLACE_ITEMS } from '../game/ECO
 import { RewardService } from './rewardService';
 import { applySeedDelta, flushSeedSyncOutbox, hasPendingSeedSyncs } from './seedLedger';
 import { guardianScoreFromScan, normalizeHealthStatus, type PlantScanReport } from '../lib/scanReport';
+import { authHeaders, getBearerToken } from '../lib/authSession';
 
 export class GameService {
   static getUserId(): string {
@@ -120,12 +121,12 @@ export class GameService {
   static async pullServerProfile(userId: string = this.getUserId()) {
     if (!userId.startsWith('sb_')) return null;
     try {
-      const token = localStorage.getItem('botanical_guardian_auth_token');
+      const token = getBearerToken();
       if (!token) return null;
       // While deltas are still queued the server balance lags the local one;
       // overwriting now would wipe locally-earned seeds before they sync.
       if (await hasPendingSeedSyncs(userId)) return null;
-      const res = await fetch('/api/economy/profile', { headers: { Authorization: `Bearer ${token}` } });
+      const res = await fetch('/api/economy/profile', { headers: authHeaders() });
       if (!res.ok) return null;
       const p = await res.json();
       const lapsed = p.pro_expires_at && new Date(p.pro_expires_at) <= new Date();
@@ -144,11 +145,11 @@ export class GameService {
   }
 
   static async purchaseProUpgradeWithServer(userId: string = this.getUserId()) {
-    const token = localStorage.getItem('botanical_guardian_auth_token');
+    const token = getBearerToken();
     if (!userId.startsWith('sb_') || !token) return false; // caller falls back to local path
     const res = await fetch('/api/billing/purchase-with-seeds', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }
+      headers: { 'Content-Type': 'application/json', ...authHeaders() }
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.error || 'Purchase failed.');

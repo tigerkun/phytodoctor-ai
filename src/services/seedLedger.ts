@@ -1,4 +1,5 @@
 import { db, type SeedTransaction } from '../db/database';
+import { isSyntheticToken } from '../lib/authSession';
 
 // A 5xx storm (or a broken RPC, which this project has shipped before) used to
 // make every outbox entry retry forever. After this many server failures an
@@ -91,7 +92,7 @@ export async function applySeedDelta(opts: {
 export async function flushSeedSyncOutbox(userId: string): Promise<void> {
   if (!userId.startsWith('sb_')) return;
   const token = localStorage.getItem('botanical_guardian_auth_token');
-  if (!token) return;
+  if (!token || isSyntheticToken(token)) return;
 
   // Chronological order: deltas are balance-relative, so a spend must not
   // reach the server before the earn it depends on. The outbox primary key is

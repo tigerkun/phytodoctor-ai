@@ -1,4 +1,5 @@
 import type { MarketLedgerRow } from '../types';
+import { isSyntheticToken } from '../lib/authSession';
 
 /**
  * Cross-device mirror for the market ledger.
@@ -47,7 +48,8 @@ export function resolveLedger(
  *  (no `sb_` prefix) have no server identity at all — same gate as the seed
  *  outbox, so the two sides of the economy never disagree about who syncs. */
 export function canSyncMarketLedger(userId: string): boolean {
-  return userId.startsWith('sb_') && !!localStorage.getItem('botanical_guardian_auth_token');
+  const token = localStorage.getItem('botanical_guardian_auth_token');
+  return userId.startsWith('sb_') && !!localStorage.getItem('botanical_guardian_auth_token') && !isSyntheticToken(token);
 }
 
 // Until sql/market_ledger.sql is applied, every sync attempt is a guaranteed
@@ -88,7 +90,7 @@ export async function pullServerLedger(userId: string): Promise<MarketLedgerRow 
   if (!canSyncMarketLedger(userId)) return null;
   if (!(await ensureServerTable())) return null;
   const token = localStorage.getItem('botanical_guardian_auth_token');
-  if (!token) return null;
+  if (!token || isSyntheticToken(token)) return null;
   let res: Response;
   try {
     res = await fetch('/api/market/ledger', {
@@ -109,7 +111,7 @@ export async function pushServerLedger(userId: string, row: MarketLedgerRow): Pr
   if (!canSyncMarketLedger(userId)) return false;
   if (!(await ensureServerTable())) return false;
   const token = localStorage.getItem('botanical_guardian_auth_token');
-  if (!token) return false;
+  if (!token || isSyntheticToken(token)) return false;
   let res: Response;
   try {
     res = await fetch('/api/market/ledger', {

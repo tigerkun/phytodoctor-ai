@@ -14,6 +14,7 @@ import { RECOVERY_MILESTONES, type RecoveryMilestoneKind } from '../services/rew
 import { ExternalLink, BookOpen, Video, Users, Leaf, Bug } from 'lucide-react';
 import type { Plant } from '../types';
 import { getPlantPhoto } from '../utils/plantImage';
+import { PlantPhoto } from '../components/PlantPhoto';
 import PageWrapper from '../components/home/PageWrapper';
 import { usePageTransition } from '../components/home/PageTransitionContext';
 import { useToast } from '../components/Toast';
@@ -747,11 +748,11 @@ const children = lineage?.filter(candidate => candidate.parentPlantId === plant?
                   <div className="photo-corner-mount photo-corner-mount-br" />
 
                   <div className="relative h-[380px] sm:h-[440px] rounded-[1rem] overflow-hidden bg-[#241d16]">
-                    <img 
-                      src={getPlantPhoto(plant.photoUrl, plant.species)} 
-                      alt={plant.name} 
-                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 filter contrast-[1.02]" 
-                      onError={(e) => { (e.target as HTMLImageElement).src = getPlantPhoto(null, plant.species); }} 
+                    <PlantPhoto
+                      photoUrl={plant.photoUrl}
+                      speciesName={plant.species}
+                      alt={plant.name}
+                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 filter contrast-[1.02]"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-[#1a140f]/90 via-transparent to-black/20" />
                     
@@ -1646,10 +1647,11 @@ const children = lineage?.filter(candidate => candidate.parentPlantId === plant?
                     {history?.filter(h => h.photoUrl).map((h, i) => (
                       <div key={h.id || i} className="bg-[#fdfbf7] p-3 rounded-xl border-2 border-[#dcd0bd] shadow-sm relative group">
                         <div className="aspect-square rounded-lg overflow-hidden bg-black/10 relative">
-                          <img 
-                            src={getPlantPhoto(h.photoUrl, plant.species)} 
-                            alt="checkin" 
-                            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" 
+                          <PlantPhoto
+                            photoUrl={h.photoUrl}
+                            speciesName={plant.species}
+                            alt="checkin"
+                            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                           />
                           <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
                             <span className="text-[9px] font-mono uppercase tracking-widest text-white px-2 py-1 bg-black/60 rounded">

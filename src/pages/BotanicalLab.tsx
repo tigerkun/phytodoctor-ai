@@ -43,7 +43,8 @@ import { useGeolocation } from '../hooks/useGeolocation';
 import { prepareScanImage } from '../utils/imagePipeline';
 import { updateUploadStreak } from '../game/rewardUtils';
 import { useToast } from '../components/Toast';
-import { useIsAuthenticated } from '../hooks/useIsAuthenticated';
+import { useIsAuthenticated, useHasCloudAuth } from '../hooks/useIsAuthenticated';
+import { PlantPhoto } from '../components/PlantPhoto';
 import { triggerHaptic } from '../utils/hapticAudio';
 import { rememberAuthReturn, stashPendingScan, takePendingScan, clearPendingScan } from '../lib/guestHandoff';
 import NonPlantReport from '../components/scan/NonPlantReport';
@@ -193,6 +194,7 @@ export default function BotanicalLab() {
   // account is asked for, and `guestHoldout` holds the panel open until they
   // either leave for sign-up or go back to scanning.
   const isAuthed = useIsAuthenticated();
+  const isCloudAuthed = useHasCloudAuth();
   const [guestHoldout, setGuestHoldout] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const scanStartRef = useRef<number>(0);
@@ -1490,7 +1492,7 @@ export default function BotanicalLab() {
         {/* ==================== TAB B: MY SANCTUARY ==================== */}
         {activeTab === 'history' && (
           <ScanHistoryPanel
-            isAuthed={isAuthed}
+            isAuthed={isCloudAuthed}
             onSignIn={() => { rememberAuthReturn('/lab?tab=history'); transitionTo('/auth', 'Sign In'); }}
             onIndexPlant={async (report, scanId) => {
               const plant = await GameService.indexScannedPlant(report, null, userId);
@@ -1586,13 +1588,11 @@ export default function BotanicalLab() {
 
                         {/* Specimen Visual Area (Mounted Glass Coverslip Frame) */}
                         <div className="relative rounded-2xl overflow-hidden aspect-[16/10] mb-4 border border-border-light shadow-xs bg-bg-secondary group/img">
-                          <img 
-                            src={getPlantPhoto(plant.photoUrl, plant.species)} 
+                          <PlantPhoto
+                            photoUrl={plant.photoUrl}
+                            speciesName={plant.species}
                             alt={plant.name}
-                            onError={(e) => {
-                              (e.target as HTMLImageElement).src = getPlantPhoto(null, plant.species);
-                            }}
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" 
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                           />
                           <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-60 pointer-events-none" />
 

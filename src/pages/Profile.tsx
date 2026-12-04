@@ -23,6 +23,7 @@ import {
 import { db, } from '../db/database';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { GameService } from '../services/gameService';
+import { authHeaders, hasCloudAuth } from '../lib/authSession';
 import { RewardService } from '../services/rewardService';
 import { SanctuaryService } from '../services/sanctuaryService';
 import { RESTORED_STREAK } from '../game/SANCTUARY_DATA';
@@ -171,12 +172,15 @@ export default function Profile() {
 
   const goProWithMoney = async () => {
     if (!RZP_KEY) return;
+    if (!hasCloudAuth()) {
+      error('Sign in with a Sanctuary account before starting checkout.');
+      return;
+    }
     setIsUpgrading(true);
     try {
-      const token = localStorage.getItem('botanical_guardian_auth_token');
       const res = await fetch('/api/billing/create-order', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }
+        headers: { 'Content-Type': 'application/json', ...authHeaders() }
       });
       const order = await res.json();
       if (!res.ok) throw new Error(order.error || 'Could not start the payment.');

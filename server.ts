@@ -264,6 +264,9 @@ function apiGate(req: express.Request, res: express.Response, next: express.Next
     }
   }
   if (!token) return fail(res, 401, 'Sign in to use the AI features.');
+  if (/^(?:guest_token_|token_)/i.test(token)) {
+    return fail(res, 401, 'Guest and local-only sessions cannot use cloud endpoints. Please sign in with a Sanctuary account.');
+  }
   supabaseAuthClient.auth.getUser(token)
     .then(({ data, error }: any) => {
       if (error || !data?.user) return fail(res, 401, 'Your session has expired. Please sign in again.');

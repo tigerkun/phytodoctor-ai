@@ -8,6 +8,12 @@ import { isValidEmail, evaluatePasswordStrength, generateLocalUserId, hashPasswo
 import { supabase, supabaseConfigured } from '../lib/supabase';
 import { consumeAuthReturn } from '../lib/guestHandoff';
 import ModernLoginSignup from '../components/ui/modern-login-signup';
+import {
+  persistGuestSession,
+  persistLocalSession,
+  persistSupabaseSession,
+  type AuthMode,
+} from '../lib/authSession';
 
 function GoogleMark() {
   return (
@@ -53,24 +59,20 @@ function SanctuaryLeaf({ size = 36 }: { size?: number }) {
  * Writes the botanical_guardian_* localStorage keys the rest of the app reads
  * (Dexie userId, GameService, etc.) from a Supabase session or local auth.
  */
-async function persistSession(userId: string, userEmail: string, displayName: string, accessToken?: string) {
-  if (accessToken) {
-    localStorage.setItem('botanical_guardian_auth_token', accessToken);
-    try {
-      document.cookie = `sb-access-token=${encodeURIComponent(accessToken)}; path=/; max-age=2592000; SameSite=Lax`;
-    } catch {}
-  } else if (!supabase) {
-    localStorage.setItem('botanical_guardian_auth_token', 'token_' + Date.now());
+async function persistSession(
+  userId: string,
+  userEmail: string,
+  displayName: string,
+  mode: AuthMode,
+  accessToken?: string,
+) {
+  if (mode === 'supabase') {
+    persistSupabaseSession(userId, userEmail, displayName, accessToken);
+  } else if (mode === 'guest') {
+    persistGuestSession(userId, userEmail, displayName);
   } else {
-    localStorage.removeItem('botanical_guardian_auth_token');
-    try {
-      document.cookie = 'sb-access-token=; path=/; max-age=0; SameSite=Lax';
-    } catch {}
+    persistLocalSession(userId, userEmail, displayName);
   }
-  localStorage.setItem('botanical_guardian_userId', userId);
-  localStorage.setItem('botanical_guardian_user_email', userEmail);
-  localStorage.setItem('botanical_guardian_user_name', displayName);
-  localStorage.setItem('botanical_guardian_onboarded', '1');
   await GameService.ensureProfile(userId);
 }
 
@@ -136,7 +138,7 @@ export default function Auth() {
       const u = session.user;
       const userId = `sb_${u.id}`;
       const displayName = u.user_metadata?.full_name || u.user_metadata?.name || u.email?.split('@')[0] || 'Naturalist';
-      await persistSession(userId, u.email ?? '', displayName, session.access_token);
+      await persistSession(userId, u.email ?? '', displayName, 'supabase', session.access_token);
       navigate(consumeAuthReturn('/'));
     });
     return () => subscription.unsubscribe();
@@ -200,7 +202,7 @@ export default function Auth() {
         if (data.user) {
           const userId = `sb_${data.user.id}`;
           const displayName = data.user.user_metadata?.full_name || data.user.email?.split('@')[0] || 'Naturalist';
-          await persistSession(userId, data.user.email ?? '', displayName, (await supabase.auth.getSession()).data.session?.access_token);
+          await persistSession(userId, data.user.email ?? '', displayName, 'supabase', (await supabase.auth.getSession()).data.session?.access_token);
           window.history.replaceState(null, '', window.location.pathname);
           navigate(consumeAuthReturn('/'));
         }
@@ -264,7 +266,7 @@ export default function Auth() {
               const ok = await verifyPassword(localId, password, existing.passwordHash as string, salt);
               if (ok) {
                 clearAuthFailures(email);
-                await persistSession(localId, email.toLowerCase().trim(), existing.username || email.split('@')[0], 'token_' + Date.now());
+                await persistSession(localId, email.toLowerCase().trim(), existing.username || email.split('@')[0], 'local');
                 navigate(consumeAuthReturn('/'));
                 return;
               }
@@ -278,7 +280,7 @@ export default function Auth() {
           if (data.user) {
             const userId = `sb_${data.user.id}`;
             const displayName = data.user.user_metadata?.full_name || data.user.email?.split('@')[0] || name;
-            await persistSession(userId, data.user.email ?? email, displayName, data.session?.access_token);
+            await persistSession(userId, data.user.email ?? email, displayName, 'supabase', data.session?.access_token);
             navigate(consumeAuthReturn('/'));
           }
         } else {
@@ -294,7 +296,7 @@ export default function Auth() {
           }
           if (data.user) {
             const userId = `sb_${data.user.id}`;
-            await persistSession(userId, data.user.email ?? email, name, data.session?.access_token);
+            await persistSession(userId, data.user.email ?? email, name, 'supabase', data.session?.access_token);
             // Store onboarding profile data in Dexie
             const { db } = await import('../db/database');
             await db.userProfile.update(userId, {
@@ -342,7 +344,7 @@ export default function Auth() {
             await db.userProfile.update(userId, { passwordHash: newHash } as any);
           }
           clearAuthFailures(email);
-          await persistSession(userId, email.toLowerCase().trim(), existing.username || email.split('@')[0]);
+          await persistSession(userId, email.toLowerCase().trim(), existing.username || email.split('@')[0], 'local');
         } else {
           if (existing?.passwordHash) {
             setAuthError('An account already exists with this email. Please sign in.');
@@ -350,7 +352,7 @@ export default function Auth() {
             return;
           }
           const hash = await hashPassword(password);
-          await persistSession(userId, email.toLowerCase().trim(), name);
+          await persistSession(userId, email.toLowerCase().trim(), name, 'local');
           await db.userProfile.update(userId, {
             username: name,
             experienceLevel: experienceLevel as any,
@@ -380,8 +382,7 @@ export default function Auth() {
       const guestEmail = localStorage.getItem('botanical_guardian_user_email') || 'keeper@phytodoctor.sanctuary';
       const guestName = localStorage.getItem('botanical_guardian_user_name') || 'Botanical Master';
       const userId = localStorage.getItem('botanical_guardian_userId') || generateLocalUserId(guestEmail);
-      const token = 'guest_token_' + Date.now();
-      await persistSession(userId, guestEmail, guestName, token);
+      await persistSession(userId, guestEmail, guestName, 'guest');
       const { db } = await import('../db/database');
       const existing = await db.userProfile.get(userId);
       if (!existing) {

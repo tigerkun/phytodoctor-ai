@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { Microscope } from 'lucide-react';
 import { useDayNightTheme } from '@/hooks/useDayNightTheme';
 import { useEcoMode } from '@/hooks/useEcoMode';
+import { PlantPhoto } from '../PlantPhoto';
 import {
   groupPlants,
   statusIndicators,
@@ -20,6 +21,7 @@ interface Plant extends GardenPlant {
   healthScore: number;
   lastWatered: Date;
   image: string;
+  photoUrl?: string;
   lastPhoto: string;
   /** Custom-cadence tag (see Plant.wateringIntervalCustom). */
   wateringIntervalCustom?: boolean;
@@ -160,13 +162,16 @@ export function PlantGallery({ plants, onSelectPlant }: PlantGalleryProps) {
                       the design system, which read as an unfinished slot rather
                       than a botanical one. Warm paper-to-moss instead. */}
                   <div className="relative h-48 bg-gradient-to-b from-[#F3EDE2] to-[#DCE5D8] dark:from-[#2a2620] dark:to-[#232b23] overflow-hidden">
-                    <motion.img
-                      src={plant.image}
+                    <PlantPhoto
+                      photoUrl={plant.photoUrl || plant.image}
+                      speciesName={plant.species}
                       alt={plant.nickname}
                       className="w-full h-full object-cover"
-                      initial={{ scale: 1 }}
-                      whileHover={!shouldDisableAnimations ? { scale: 1.08 } : {}}
-                      transition={{ duration: 0.4 }}
+                      motionProps={{
+                        initial: { scale: 1 },
+                        whileHover: !shouldDisableAnimations ? { scale: 1.08 } : {},
+                        transition: { duration: 0.4 },
+                      }}
                     />
 
                     {/* Hover quick action: into the lab with this specimen —

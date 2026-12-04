@@ -1,8 +1,9 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Send, User, Bot, Loader2, MessageCircle, X, Mic } from 'lucide-react';
-import { useSearchParams, useLocation } from 'react-router-dom';
+import { Link, useSearchParams, useLocation } from 'react-router-dom';
 import { chatWithGardener, type Message } from '../services/chatService';
+import { useHasCloudAuth } from '../hooks/useIsAuthenticated';
 import { useToast } from '../components/Toast';
 import { db } from '../db/database';
 import {
@@ -17,6 +18,7 @@ import GardenActionChips from './assistant/GardenActionChips';
 
 export default function FloatingAssistant() {
   const { warning, success, info } = useToast();
+  const hasCloudAuth = useHasCloudAuth();
   const [searchParams] = useSearchParams();
   const location = useLocation();
   const plantName = searchParams.get('plantName');
@@ -85,8 +87,12 @@ export default function FloatingAssistant() {
             userMessage
           ], garden);
           setMessages(prev => [...prev, { role: 'model', content: response }]);
-        } catch {
-          setMessages(prev => [...prev, { role: 'model', content: "I'm having trouble connecting to my botanical knowledge base right now. Please try again later." }]);
+        } catch (err: any) {
+          const isSignIn = err?.code === 'SIGN_IN_REQUIRED' || /sign in with a sanctuary account/i.test(String(err?.message || ''));
+          setMessages(prev => [...prev, {
+            role: 'model',
+            content: isSignIn ? err.message : "I'm having trouble connecting to my botanical knowledge base right now. Please try again later."
+          }]);
         } finally {
           setLoading(false);
         }
@@ -130,7 +136,8 @@ export default function FloatingAssistant() {
       const response = await chatWithGardener([...messages, userMessage], await gardenNow());
       setMessages(prev => [...prev, { role: 'model', content: response }]);
     } catch (err: any) {
-      setMessages(prev => [...prev, { role: 'model', content: "I'm having trouble connecting right now." }]);
+      const isSignIn = err?.code === 'SIGN_IN_REQUIRED' || /sign in with a sanctuary account/i.test(String(err?.message || ''));
+      setMessages(prev => [...prev, { role: 'model', content: isSignIn ? err.message : "I'm having trouble connecting right now." }]);
     } finally {
       setLoading(false);
     }
@@ -195,7 +202,8 @@ export default function FloatingAssistant() {
       const response = await chatWithGardener([...messages, userMessage], await gardenNow());
       setMessages(prev => [...prev, { role: 'model', content: response }]);
     } catch (err: any) {
-      setMessages(prev => [...prev, { role: 'model', content: "I'm having trouble connecting right now." }]);
+      const isSignIn = err?.code === 'SIGN_IN_REQUIRED' || /sign in with a sanctuary account/i.test(String(err?.message || ''));
+      setMessages(prev => [...prev, { role: 'model', content: isSignIn ? err.message : "I'm having trouble connecting right now." }]);
     } finally {
       setLoading(false);
     }
@@ -241,6 +249,18 @@ export default function FloatingAssistant() {
 
             {/* Chat Body */}
             <div ref={scrollRef} className="flex-grow overflow-y-auto p-4 space-y-4 scroll-smooth">
+              {!hasCloudAuth && (
+                <div className="p-3 rounded-xl border border-[#c5a059]/40 bg-[#faf4e4] dark:bg-[#231d14] text-[11px] text-[#5d4727] dark:text-[#ebd7b2] flex items-center justify-between gap-2">
+                  <span>Sign in with a Sanctuary account to use Gardener AI chat.</span>
+                  <Link
+                    to="/auth"
+                    onClick={() => setIsOpen(false)}
+                    className="min-h-[44px] inline-flex items-center shrink-0 px-3 py-1.5 rounded-md bg-moss text-white font-bold"
+                  >
+                    Sign in
+                  </Link>
+                </div>
+              )}
               {messages.map((m, i) => (
                 <div key={i} className={`flex gap-2 ${m.role === 'user' ? 'flex-row-reverse' : ''}`}>
                   <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 shadow-sm ${

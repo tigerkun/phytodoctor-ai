@@ -1,9 +1,10 @@
 import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { Send, User, Bot, Loader2, Mic, ArrowLeft, ShieldCheck, RefreshCw, BookmarkPlus, Check, Sparkles } from 'lucide-react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useAppBack } from '../hooks/useAppBack';
 import { chatWithBotanist, type Message } from '../services/chatService';
+import { useHasCloudAuth } from '../hooks/useIsAuthenticated';
 import { useToast } from '../components/Toast';
 import { triggerHaptic, playAudio } from '../utils/hapticAudio';
 import { db } from '../db/database';
@@ -50,6 +51,7 @@ const QUICK_TOPICS = [
 export default function Assistant() {
   const { success, warning, info } = useToast();
   const [searchParams] = useSearchParams();
+  const hasCloudAuth = useHasCloudAuth();
   // Resolved the same way the header does it. Reaching the gardener from a
   // shared plant link is the common cold-start case, and navigate(-1) had
   // nothing to walk back to there.
@@ -173,10 +175,13 @@ export default function Assistant() {
           setMessages(prev => [...prev, { role: 'model', content: response }]);
           playAudio('leaf-rustle');
           triggerHaptic('light');
-        } catch (_err: any) {
+        } catch (err: any) {
+          const isSignIn = err?.code === 'SIGN_IN_REQUIRED' || /sign in with a sanctuary account/i.test(String(err?.message || ''));
           setMessages(prev => [...prev, {
             role: 'model',
-            content: "I am having a momentary connection delay with the Royal Botanical archives. Please verify your connection and transmit your inquiry again."
+            content: isSignIn
+              ? err.message
+              : "I am having a momentary connection delay with the Royal Botanical archives. Please verify your connection and transmit your inquiry again."
           }]);
         } finally {
           setLoading(false);
@@ -271,10 +276,13 @@ export default function Assistant() {
       // failure (a poisoned history, a rejected payload) was indistinguishable
       // from a transient network blip.
       console.error('[Assistant] Botanist inquiry failed:', err);
-      setLastFailedPrompt(messageText);
+      const isSignIn = err?.code === 'SIGN_IN_REQUIRED' || /sign in with a sanctuary account/i.test(String(err?.message || ''));
+      setLastFailedPrompt(isSignIn ? null : messageText);
       setMessages(prev => [...prev, {
         role: 'model',
-        content: "Couldn't respond right now — please check your connection and retry."
+        content: isSignIn
+          ? err.message
+          : "Couldn't respond right now — please check your connection and retry."
       }]);
     } finally {
       setLoading(false);
@@ -432,6 +440,20 @@ export default function Assistant() {
                 </ul>
               )}
             </div>
+          </div>
+        )}
+
+        {!hasCloudAuth && (
+          <div className="mb-5 px-4 py-3 rounded-2xl border border-[#c5a059]/40 bg-[#faf4e4] dark:bg-[#231d14] flex items-center justify-between gap-3 flex-wrap">
+            <p className="text-xs text-[#5d4727] dark:text-[#ebd7b2]">
+              Gardener AI chat requires a signed-in Sanctuary account. Guest and local-only sessions keep plant records and leaf scans on this device.
+            </p>
+            <Link
+              to="/auth"
+              className="min-h-[44px] inline-flex items-center px-3.5 py-2 rounded-lg bg-[#244b2f] text-[#f4eee1] text-xs font-bold hover:bg-[#2d5c3a] transition-colors"
+            >
+              Sign in
+            </Link>
           </div>
         )}
 

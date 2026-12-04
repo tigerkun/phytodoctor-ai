@@ -12,6 +12,15 @@ import RouteAnnouncer from './RouteAnnouncer';
 import { useDayNightTheme } from '../hooks/useDayNightTheme';
 
 import { supabase } from '../lib/supabase';
+import {
+  clearAuthSessionState,
+  clearLegacySyntheticToken,
+  getAuthMode,
+  hasCloudAuth,
+  hasEnteredSanctuary,
+  persistSupabaseSession,
+} from '../lib/authSession';
+import { StorageService } from '../services/storageService';
 import { rememberAuthReturn } from '../lib/guestHandoff';
 import { isPublicPath } from '../lib/publicPaths';
 import { GameService } from '../services/gameService';
@@ -29,10 +38,11 @@ export default function Layout({ children }: LayoutProps) {
   // the guest lane: the scan is the product, and a signed-out visitor has to
   // be able to reach it before we ask them for anything.
   const isPublicPage = isPublicPath(location.pathname);
-  // Tracks auth so the nav/footer don't flash for logged-out visitors.
-  const [hasAuth, setHasAuth] = React.useState(() =>
-    Boolean(localStorage.getItem('botanical_guardian_auth_token'))
-  );
+  // Tracks session entry so nav/footer render consistently across supabase, guest, and local modes.
+  const [hasAuth, setHasAuth] = React.useState(() => {
+    clearLegacySyntheticToken();
+    return hasEnteredSanctuary();
+  });
   const [isOnboarded, setIsOnboarded] = React.useState(() =>
     typeof window !== 'undefined' && localStorage.getItem('botanical_guardian_onboarded') === '1'
   );
@@ -57,70 +67,64 @@ export default function Layout({ children }: LayoutProps) {
   // separate cheap redirect guard.
   React.useEffect(() => {
     const hydrate = async () => {
-      // If Supabase isn't configured, fall back to local token check
+      clearLegacySyntheticToken();
       if (!supabase) {
-        setHasAuth(Boolean(localStorage.getItem('botanical_guardian_auth_token')));
+        setHasAuth(hasEnteredSanctuary());
         return;
       }
 
       const { data: { session } } = await supabase.auth.getSession();
-      setHasAuth(Boolean(session || localStorage.getItem('botanical_guardian_auth_token')));
-
       if (session) {
-        // Ensure local storage is synced for Dexie / GameService
         const u = session.user;
         const userId = `sb_${u.id}`;
-        localStorage.setItem('botanical_guardian_auth_token', session.access_token);
-        localStorage.setItem('botanical_guardian_userId', userId);
-        localStorage.setItem('botanical_guardian_user_email', u.email ?? '');
-        localStorage.setItem('botanical_guardian_onboarded', '1');
-        // Drain anything the outbox still owes the server BEFORE pulling.
-        // Order matters: pullServerProfile deliberately bails while entries
-        // are queued, because it must not overwrite a local balance the
-        // server hasn't caught up with. So without a flush first, deltas
-        // stranded by an outage would sit indefinitely — the pull would keep
-        // deferring to a queue that nothing else on this path ever drains,
-        // and they'd only move if the user happened to earn something.
+        const displayName = u.user_metadata?.full_name || u.user_metadata?.name || u.email?.split('@')[0] || 'Naturalist';
+        persistSupabaseSession(userId, u.email ?? '', displayName, session.access_token);
+        setHasAuth(true);
         GameService.flushSeedSyncOutbox(userId)
           .catch((err) => {
-            // A flush that throws must not take the pull down with it. Chaining
-            // straight to .then() would leave the balance unsynced for the whole
-            // session on any IndexedDB hiccup, with nothing on screen to say so.
             console.error('[Layout] Seed outbox flush failed:', err);
           })
           .then(() => {
             GameService.pullServerProfile(userId);
           });
+        void StorageService.flushPendingPhotoDeletions(u.id);
+      } else {
+        setHasAuth(hasEnteredSanctuary());
       }
     };
 
     hydrate();
 
-    // Listen for auth state changes (login, logout, token refresh)
+    // Listen for auth state changes (login, account switch, logout, token expiry)
     if (supabase) {
       const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
         if (session) {
+          const u = session.user;
+          const userId = `sb_${u.id}`;
+          const displayName = u.user_metadata?.full_name || u.user_metadata?.name || u.email?.split('@')[0] || 'Naturalist';
+          persistSupabaseSession(userId, u.email ?? '', displayName, session.access_token);
           setHasAuth(true);
-          localStorage.setItem('botanical_guardian_auth_token', session.access_token);
+          void StorageService.flushPendingPhotoDeletions(u.id);
         } else {
-          setHasAuth(Boolean(localStorage.getItem('botanical_guardian_auth_token')));
+          if (getAuthMode() === 'supabase') {
+            clearAuthSessionState();
+          }
+          setHasAuth(hasEnteredSanctuary());
         }
       });
       return () => subscription.unsubscribe();
     }
   }, []);
 
-  // Auto-logout after 15 minutes of inactivity.
+  // Auto-logout after 15 minutes of inactivity (real cloud sessions only).
   React.useEffect(() => {
-    if (!hasAuth) return;
+    if (!hasAuth || !hasCloudAuth()) return;
     let t: ReturnType<typeof setTimeout>;
     let last = Date.now();
     const logout = () => {
       supabase?.auth.signOut();
-      localStorage.removeItem('botanical_guardian_auth_token');
-      try {
-        document.cookie = 'sb-access-token=; path=/; max-age=0; SameSite=Lax';
-      } catch {}
+      clearAuthSessionState();
+      setHasAuth(false);
       navigate('/auth', { state: { message: 'Session expired due to inactivity.' }, replace: true });
     };
     const reset = () => {
@@ -143,9 +147,8 @@ export default function Layout({ children }: LayoutProps) {
   // Redirect guard only — depends on the route so a fresh visit to a protected
   // page still bounces to /auth, but navigation between pages is free.
   React.useEffect(() => {
-    if (hasAuth) return;
-    const token = localStorage.getItem('botanical_guardian_auth_token');
-    if (!token && !isPublicPage) {
+    if (hasAuth || hasEnteredSanctuary()) return;
+    if (!isPublicPage) {
       // Send them back to whatever they were reaching for once they sign up.
       rememberAuthReturn(`${location.pathname}${location.search}`);
       navigate('/auth', { replace: true });

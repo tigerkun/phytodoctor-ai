@@ -11,6 +11,8 @@
  * bank; an empty news array tells the carousel to show its built-in card.
  */
 
+import { authHeaders } from '../lib/authSession';
+
 export interface DailyQuizItem {
   question: string;
   options: string[];
@@ -52,7 +54,7 @@ export async function fetchLibraryDaily(): Promise<LibraryDailyPayload> {
     const response = await fetch('/api/library/daily', {
       signal: controller.signal,
       headers: {
-        Authorization: `Bearer ${localStorage.getItem('botanical_guardian_auth_token') || ''}`,
+        ...authHeaders(),
       },
     });
     if (!response.ok) throw new Error(`Library daily HTTP ${response.status}`);

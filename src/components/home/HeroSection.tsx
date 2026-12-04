@@ -5,6 +5,7 @@ import { useTimeOfDay } from '@/hooks/useTimeOfDay';
 import { useEcoMode } from '@/hooks/useEcoMode';
 import { triggerHaptic, playAudio } from '@/utils/hapticAudio';
 import { PlantService } from '@/services/plantService';
+import { PlantPhoto } from '../PlantPhoto';
 
 interface HeroSectionProps {
   plantId?: string;
@@ -99,11 +100,14 @@ export function HeroSection({
 
   const handleDeletePlant = async () => {
     if (!plantId) return;
-    if (window.confirm(`Are you sure you wish to delete "${plantName || 'this specimen'}" from your sanctuary cloud database?`)) {
+    if (window.confirm(`Are you sure you wish to delete "${plantName || 'this specimen'}" from your botanical records?`)) {
       try {
-        await PlantService.deletePlant(plantId);
+        const result = await PlantService.deletePlant(plantId);
         triggerHaptic('heavy');
         setIsEditModalOpen(false);
+        if (result && !result.remoteCleanupOk) {
+          window.alert('Specimen removed, but some private photo files in cloud storage could not be deleted right now. Deletion has been queued to retry automatically.');
+        }
       } catch (err) {
         console.error('Failed to delete plant:', err);
       }
@@ -187,14 +191,17 @@ export function HeroSection({
 
             {/* Plant Photo Container */}
             <div className="relative h-96 bg-bg-tertiary overflow-hidden">
-              <motion.img
-                src={photoUrl}
+              <PlantPhoto
+                photoUrl={photoUrl}
+                speciesName={plantSpecies}
                 alt={plantName}
                 className="w-full h-full object-cover"
-                initial={{ scale: 0.95, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                transition={{ delay: 0.4, duration: 0.8 }}
-                whileHover={!shouldDisableAnimations ? { scale: 1.05 } : {}}
+                motionProps={{
+                  initial: { scale: 0.95, opacity: 0 },
+                  animate: { scale: 1, opacity: 1 },
+                  transition: { delay: 0.4, duration: 0.8 },
+                  whileHover: !shouldDisableAnimations ? { scale: 1.05 } : {},
+                }}
               />
 
               {/* Active Care feedback — a single tint flash. Previously this

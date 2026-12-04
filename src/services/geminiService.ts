@@ -1,3 +1,5 @@
+import { authHeaders } from '../lib/authSession';
+
 export interface DiagnosticPossibility {
   name: string;
   confidence: number;
@@ -159,7 +161,7 @@ async function identifyPlantOnce(base64Image: string, location?: LocationContext
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${localStorage.getItem('botanical_guardian_auth_token') || ''}`,
+        ...authHeaders(),
       },
       body: JSON.stringify({ image: base64Image, location }),
       signal: controller.signal,

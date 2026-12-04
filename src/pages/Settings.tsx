@@ -264,17 +264,13 @@ export default function Settings() {
   };
 
   const handleSignOut = async () => {
-    if (window.confirm('Surrender your Guild Passport and sign out of the active terminal session?')) {
+    if (window.confirm('End your session on this device? Local browser records remain on this device, and cloud account data stays in Supabase unless deleted separately.')) {
       const { supabase } = await import('../lib/supabase');
       if (supabase) {
         await supabase.auth.signOut();
       }
-      localStorage.removeItem('botanical_guardian_auth_token');
-      localStorage.removeItem('botanical_guardian_onboarded');
-      localStorage.removeItem('botanical_guardian_userId');
-      try {
-        document.cookie = 'sb-access-token=; path=/; max-age=0; SameSite=Lax';
-      } catch {}
+      const { clearAuthSessionState } = await import('../lib/authSession');
+      clearAuthSessionState({ clearIdentity: true });
       navigate('/auth', { replace: true });
     }
   };

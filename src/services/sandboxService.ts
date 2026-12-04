@@ -1,4 +1,5 @@
 import { GameService } from './gameService';
+import { authHeaders, cloudSignInRequiredMessage, hasCloudAuth } from '../lib/authSession';
 
 export const ASSESSMENTS_PER_DAY = 2;
 
@@ -92,11 +93,14 @@ export function consumeAssessment() {
 }
 
 async function sandboxApi(body: object) {
+  if (!hasCloudAuth()) {
+    throw new Error(cloudSignInRequiredMessage('AI clinical assessment'));
+  }
   const res = await fetch('/api/sandbox', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      Authorization: `Bearer ${localStorage.getItem('botanical_guardian_auth_token') || ''}`,
+      ...authHeaders(),
     },
     body: JSON.stringify(body),
   });

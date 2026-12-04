@@ -14,6 +14,7 @@
 
 import { RARITY_CONFIGS, type RarityConfig } from '../game/RARITY_DATA';
 import type { RarityTier } from '../types';
+import { isStoragePhotoRef, resolveStorageSignedUrl } from '../services/storageService';
 
 const W = 1080;
 const H = 1350;
@@ -49,18 +50,24 @@ async function loadMark(): Promise<HTMLImageElement | null> {
 /** Loads the specimen photo defensively; null means "draw the fallback". */
 async function loadPhoto(url: string | null | undefined): Promise<HTMLImageElement | null> {
   if (!url) return null;
+  let resolvedUrl = url;
+  if (isStoragePhotoRef(url)) {
+    const signed = await resolveStorageSignedUrl(url);
+    if (!signed) return null;
+    resolvedUrl = signed;
+  }
   // data: URLs (locally-stored photos) are same-origin by definition.
-  if (!url.startsWith('data:')) {
+  if (!resolvedUrl.startsWith('data:')) {
     try {
-      const probe = await fetch(url, { method: 'HEAD' });
+      const probe = await fetch(resolvedUrl, { method: 'HEAD' });
       if (!probe.ok) return null;
     } catch {
       return null;
     }
   }
   const img = new Image();
-  if (!url.startsWith('data:')) img.crossOrigin = 'anonymous';
-  img.src = url;
+  if (!resolvedUrl.startsWith('data:')) img.crossOrigin = 'anonymous';
+  img.src = resolvedUrl;
   try {
     await img.decode();
     return img;

@@ -8,6 +8,8 @@ export interface PathologySignature extends PlantSignature {
   chlorophyllFraction: number; // 0 to 1
 }
 
+import { isStoragePhotoRef, resolveStorageSignedUrl } from './storageService';
+
 export interface PathologyMetrics {
   chlorosisA: number; // percentage (0 - 100%)
   chlorosisB: number; // percentage (0 - 100%)
@@ -413,10 +415,14 @@ export async function resolvePhotoBlob(
     }
   }
 
-  // 3. Remote HTTP/HTTPS URL
-  if (photoUrl.startsWith('http://') || photoUrl.startsWith('https://')) {
+  // 3. Private Storage ref or Remote HTTP/HTTPS URL
+  if (isStoragePhotoRef(photoUrl) || photoUrl.startsWith('http://') || photoUrl.startsWith('https://')) {
     try {
-      const res = await fetch(photoUrl);
+      const resolvedUrl = isStoragePhotoRef(photoUrl)
+        ? await resolveStorageSignedUrl(photoUrl)
+        : photoUrl;
+      if (!resolvedUrl) return null;
+      const res = await fetch(resolvedUrl);
       if (res.ok) return await res.blob();
     } catch {
       return null;
@@ -445,6 +451,10 @@ export async function resolvePhotoUrl(
       return URL.createObjectURL(blob);
     }
     return null;
+  }
+
+  if (isStoragePhotoRef(photoUrl)) {
+    return await resolveStorageSignedUrl(photoUrl);
   }
 
   return photoUrl;

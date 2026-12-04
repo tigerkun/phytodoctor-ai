@@ -7,6 +7,7 @@ import { usePageTransition } from './PageTransitionContext';
 import { db } from '@/db/database';
 import { PlantService } from '@/services/plantService';
 import type { Plant } from '@/types';
+import { PlantPhoto as PlantPhotoImg } from '../PlantPhoto';
 
 interface PlantPhoto {
   url: string;
@@ -24,6 +25,8 @@ interface PlantProfileDrawerProps {
     healthScore: number;
     lastWatered: Date;
     image: string;
+    photoUrl?: string;
+    lastPhoto?: string;
     bio?: string;
     careSchedule?: {
       watering: string;
@@ -74,7 +77,7 @@ export function PlantProfileDrawer({ isOpen, onClose, plant }: PlantProfileDrawe
   };
   const plantHealthHistory = plant?.healthHistory || [85, 87, 88, 86, 85, 88, 89, 90, 92, 92, 91, 93, 94];
   const plantPhotos = plant?.photos || [
-    { url: plant?.image, date: plant?.lastWatered || new Date(), healthScore: plant?.healthScore || 80 }
+    { url: plant?.photoUrl || plant?.image, date: plant?.lastWatered || new Date(), healthScore: plant?.healthScore || 80 }
   ];
 
   useEffect(() => {
@@ -136,15 +139,18 @@ export function PlantProfileDrawer({ isOpen, onClose, plant }: PlantProfileDrawe
 
                 {/* Main Photo with Parallax */}
                 <div className="relative rounded-2xl overflow-hidden mb-4 h-80 bg-gradient-to-b from-gray-300 to-gray-400">
-                  <motion.img
+                  <PlantPhotoImg
                     key={photoIndex}
-                    src={plantPhotos[photoIndex]?.url || plant.image}
+                    photoUrl={plantPhotos[photoIndex]?.url || plant.photoUrl || plant.image}
+                    speciesName={plant.species}
                     alt="Plant timeline"
                     className="w-full h-full object-cover"
-                    initial={{ opacity: 0, scale: 0.95 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.95 }}
-                    transition={{ duration: 0.4 }}
+                    motionProps={{
+                      initial: { opacity: 0, scale: 0.95 },
+                      animate: { opacity: 1, scale: 1 },
+                      exit: { opacity: 0, scale: 0.95 },
+                      transition: { duration: 0.4 },
+                    }}
                   />
 
                   {/* Date Badge */}
@@ -178,8 +184,9 @@ export function PlantProfileDrawer({ isOpen, onClose, plant }: PlantProfileDrawe
                       whileHover={{ scale: 1.05 }}
                       whileTap={{ scale: 0.95 }}
                     >
-                      <img
-                        src={photo.url}
+                      <PlantPhotoImg
+                        photoUrl={photo.url}
+                        speciesName={plant.species}
                         alt="Timeline"
                         className="w-full h-full object-cover"
                       />

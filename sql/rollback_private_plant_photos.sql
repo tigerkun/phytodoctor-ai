@@ -1,0 +1,31 @@
+-- ==============================================================================
+-- Emergency Recovery Reference: sql/rollback_private_plant_photos.sql
+-- Captured from live Supabase project rkaawupaxlfdovpkrugp on 2026-12-04 prior
+-- to applying supabase/migrations/20261204000000_private_plant_photos.sql.
+--
+-- SAFEGUARD: Do NOT use this for ordinary rollbacks — making 'plant-photos'
+-- public or restoring legacy public-read / folderless-upload policies re-opens
+-- anonymous photo exposure and cross-user upload overwrite risks.
+-- Prefer fixing client signed-URL resolution rather than restoring public access.
+-- ==============================================================================
+
+-- Tier 1 (Least-privilege rollback if signed-URL issue occurs on authenticated reads):
+--   Keep all 4 owner-scoped authenticated policies intact; only inspect errors first.
+--
+-- Tier 2 (Emergency break-glass ONLY — intentionally left commented out):
+-- begin;
+-- update storage.buckets set public = true where id = 'plant-photos';
+-- drop policy if exists "Users can view their own plant photos" on storage.objects;
+-- create policy "Public read access for plant photos"
+--   on storage.objects for select to public
+--   using (bucket_id = 'plant-photos'::text);
+-- commit;
+--
+-- Archived legacy pre-migration policies (DO NOT restore "Anyone can view plant photos"
+-- or folderless "Authenticated users can upload photos" in production):
+--   1. "Anyone can view plant photos" (SELECT, roles={public}, qual=(bucket_id = 'plant-photos'::text))
+--   2. "Public read access for plant photos" (SELECT, roles={public}, qual=(bucket_id = 'plant-photos'::text))
+--   3. "Authenticated users can upload photos" (INSERT, roles={public}, with_check=((bucket_id = 'plant-photos'::text) AND (auth.role() = 'authenticated'::text)))
+--   4. "Users can upload their own plant photos" (INSERT, roles={authenticated}, folder owner check)
+--   5. "Users can update their own plant photos" (UPDATE, roles={authenticated}, folder owner qual)
+--   6. "Users can delete their own plant photos" (DELETE, roles={authenticated}, folder owner qual)

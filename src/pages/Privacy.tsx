@@ -9,43 +9,83 @@ export default function Privacy() {
           <ShieldCheck size={28} className="text-moss" />
           <h1 className="font-serif text-4xl font-bold text-text-bark">Privacy Policy</h1>
         </div>
-        <p className="text-xs uppercase tracking-widest text-text-stone mb-8">Last updated: September 2026 · PhytoDoctor AI</p>
+        <p className="text-xs uppercase tracking-widest text-text-stone mb-8">Last updated: December 2026 · PhytoDoctor AI</p>
 
         <div className="space-y-6 text-sm leading-relaxed text-text-stone font-sans">
           <section>
             <h2 className="font-serif text-xl font-bold text-text-bark mb-2">What we store, and where</h2>
+            <p className="mb-3">
+              PhytoDoctor AI stores data across three distinct layers depending on whether you use Guest/Local mode
+              or sign in with a Sanctuary account:
+            </p>
+            <ul className="list-disc pl-5 space-y-2">
+              <li>
+                <strong>On your device (local storage &amp; IndexedDB):</strong> Plant records, offline check-in
+                photos (<code className="text-xs">local://photos/...</code>), collector cards, streaks, reminders,
+                and preferences remain in your browser. Routine check-in health-drift comparisons run locally on
+                your device canvas without uploading images.
+              </li>
+              <li>
+                <strong>Supabase Postgres database (signed-in cloud accounts):</strong> When Supabase is configured and
+                you sign in under{' '}
+                <a href="https://supabase.com/privacy" target="_blank" rel="noreferrer" className="-my-3 inline-flex items-center min-h-[44px] py-3 text-moss underline">Supabase&apos;s privacy policy</a>
+                , your account email, synced plant records, Seed/Pro wallet profile and transaction ledger,
+                structured <code className="text-xs">scan_reports</code> diagnosis JSON, and optional Web Push
+                subscriptions are stored in Supabase Postgres.
+              </li>
+              <li>
+                <strong>Private cloud photo storage (<code className="text-xs">plant-photos</code>):</strong> Signed-in
+                uploads of plant and check-in photographs are stored in user-scoped paths inside the
+                <code className="text-xs"> plant-photos</code> Supabase Storage bucket and accessed via short-lived
+                signed URLs rather than unrestricted public links. Guest and local-only sessions cannot upload to cloud storage.
+              </li>
+            </ul>
+          </section>
+
+          <section>
+            <h2 className="font-serif text-xl font-bold text-text-bark mb-2">AI scans &amp; scan report retention</h2>
+            <p className="mb-2">
+              When you run an AI diagnosis via <code className="text-xs">/api/identify</code>, the compressed photograph
+              is sent transiently through our server to Google Gemini (and to Imagga when configured) to generate your
+              diagnosis. Uploaded scan image bytes are not written to our Postgres database or application logs.
+            </p>
             <p>
-              PhytoDoctor AI is local-first. Your plant records, check-in photos, diagnosis history, seeds, streaks,
-              and market activity are stored <strong>on your device</strong> (IndexedDB and localStorage in your browser).
-              If you sign in with Supabase (when enabled), your account email and authentication are handled by Supabase
-              under{' '}
-              <a href="https://supabase.com/privacy" target="_blank" rel="noreferrer" className="-my-3 inline-flex items-center min-h-[44px] py-3 text-moss underline">Supabase&apos;s privacy policy</a>
-              , and Supabase stores your synced Seed/Pro wallet profile, text-only scan report summaries (never uploaded
-              photographs), and optional Web Push notification subscriptions.
+              However, for signed-in accounts when Supabase is configured, structured diagnosis summary records
+              (<code className="text-xs">scan_reports</code> JSON) are persisted in Postgres so your scan history syncs
+              across sessions. Opportunistic cleanup trims older <code className="text-xs">scan_reports</code> rows
+              beyond roughly 90 days during scan activity, which is best-effort maintenance rather than a guaranteed
+              scheduled deletion deadline. On Botanical Lab and Clinic scans, saved city or coordinates are sent to
+              tailor climate advice; the Landing guest scan sends no location data.
             </p>
           </section>
 
           <section>
-            <h2 className="font-serif text-xl font-bold text-text-bark mb-2">Plant photos and AI analysis</h2>
-            <p>
-              When you run an AI scan, the compressed photo is sent through our server to the Google Gemini API (and to
-              the Imagga image-tagging API when configured on the server) solely to produce your diagnosis. Our
-              application does not write uploaded scan photographs to its database or application logs. On Botanical Lab
-              and Clinic scans, any city or coordinates you chose to save are included with the request to personalise
-              climate advice (the Landing instant scan sends no location data). Routine check-in health-drift comparisons
-              run on-device in your browser canvas without uploading images.
-            </p>
-          </section>
-
-          <section>
-            <h2 className="font-serif text-xl font-bold text-text-bark mb-2">External lookups, logging &amp; retention</h2>
-            <ul className="list-disc pl-5 space-y-1">
-              <li>Approximate IP address, used transiently by our server for rate limiting and abuse prevention.</li>
-              <li>Structured server logs redact sensitive tokens and personal fields (email/name) and do not store uploaded images, though our hosting infrastructure maintains standard operational HTTP logs.</li>
-              <li>City lookups sent from your browser to <strong>OpenStreetMap Nominatim</strong> (to convert a typed city name into coordinates), and coordinate weather requests sent to <strong>Open-Meteo</strong> for local forecasts.</li>
-              <li>Species, pest, seasonal, and nursery search queries sent via our server to <strong>SerpApi</strong> (Google/YouTube search) when you open Field Library research, Clinic advice, or Market nursery sections.</li>
-              <li>Optional paid Pro checkout handled directly by <strong>Razorpay</strong>; card or UPI payment details are never seen or stored by our server.</li>
-              <li>Retention and processing inside third-party services (Google Gemini, Imagga, Supabase, OpenStreetMap Nominatim, Open-Meteo, SerpApi, and Razorpay) are governed by each provider&apos;s own privacy policy outside our application&apos;s direct control.</li>
+            <h2 className="font-serif text-xl font-bold text-text-bark mb-2">Abuse prevention, lookups &amp; third parties</h2>
+            <ul className="list-disc pl-5 space-y-1.5">
+              <li>
+                <strong>IP rate limiting &amp; persisted digests:</strong> Requests pass transient IP checks for
+                rate limiting. For guest AI scans (<code className="text-xs">/api/identify</code>), a hashed IP digest
+                (<code className="text-xs">guest_ip_hash</code>) and daily scan count are persisted in our guest quota
+                table (<code className="text-xs">guest_scan_quotas</code>) to enforce the daily guest limit across server instances.
+              </li>
+              <li>
+                <strong>Server logs:</strong> Structured server logs redact authorization tokens and personal fields
+                and omit image payloads; our hosting provider still maintains standard operational HTTP access logs.
+              </li>
+              <li>
+                <strong>Location, weather &amp; search lookups:</strong> Typed city lookups go from your browser to{' '}
+                <strong>OpenStreetMap Nominatim</strong>, weather forecasts go to <strong>Open-Meteo</strong>, and
+                Field Library, Clinic, or Market nursery lookups go through our server to <strong>SerpApi</strong>.
+              </li>
+              <li>
+                <strong>Payments:</strong> Optional Pro upgrades are processed by <strong>Razorpay</strong>; card or
+                UPI details are never seen or stored by our server.
+              </li>
+              <li>
+                <strong>Third-party retention limits:</strong> Data sent to Google Gemini, Imagga, Supabase,
+                OpenStreetMap Nominatim, Open-Meteo, SerpApi, and Razorpay is subject to each provider&apos;s own
+                retention rules and privacy policy outside PhytoDoctor AI&apos;s direct control.
+              </li>
             </ul>
           </section>
 
@@ -54,19 +94,31 @@ export default function Privacy() {
             <p>
               Market purchases happen on Amazon. We are a participant in the Amazon Associates programme and earn a
               commission from qualifying purchases made through stall links. Seed discounts are in-app records only —
-              seeds are not cash and never leave the app. We receive no payment data; Amazon's own privacy policy
+              seeds are not cash and never leave the app. We receive no payment data; Amazon&apos;s own privacy policy
               governs checkout.
             </p>
           </section>
 
           <section>
-            <h2 className="font-serif text-xl font-bold text-text-bark mb-2">Your controls</h2>
-            <p>
-              Because your data lives on your device, you can erase everything at any time by signing out and clearing
-              the site's browser data (or uninstalling the installed PWA). Email us at
-              <span className="text-text-bark font-bold"> privacy@phytodoctor.app </span>
-              for any privacy question.
-            </p>
+            <h2 className="font-serif text-xl font-bold text-text-bark mb-2">Sign out, local clearing &amp; account deletion</h2>
+            <ul className="list-disc pl-5 space-y-1.5">
+              <li>
+                <strong>Sign out (Settings):</strong> Ends your session on this browser and clears active auth tokens,
+                while preserving local device data and keeping your synced cloud records in Supabase.
+              </li>
+              <li>
+                <strong>Start Fresh / clear browser data (Settings):</strong> Clears your garden data stored on this
+                device (IndexedDB and localStorage). Cloud-synced plants remain in Supabase and re-sync if you sign back in.
+              </li>
+              <li>
+                <strong>Delete plants or request manual account deletion:</strong> Deleting an individual plant removes
+                its local and synced Postgres rows and attempts removal of unshared private photos from{' '}
+                <code className="text-xs">plant-photos</code> (retrying failed storage deletions automatically).
+                Full cloud account deletion is not currently a self-service button in the app; to request manual
+                removal of your Supabase account and cloud records, email{' '}
+                <span className="text-text-bark font-bold">privacy@phytodoctor.app</span>.
+              </li>
+            </ul>
           </section>
         </div>
       </div>
