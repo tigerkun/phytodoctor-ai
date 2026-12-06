@@ -318,8 +318,11 @@ describe('storage privacy and plant photo deletion cleanup', () => {
     expect(privateSql).toContain("(storage.foldername(name))[1] = auth.uid()::text");
     expect(privateSql).toContain("'public' = any(roles::text[])");
     expect(privateSql).toContain('if total_count <> 4 then');
+    expect(privateSql).toContain('relrowsecurity into rls_enabled');
+    expect(privateSql).toContain("not ilike '%bucket_id =%'");
 
     expect(verifySql).toContain('from storage.buckets');
     expect(verifySql).toContain('from pg_policies');
+    expect(verifySql).not.toContain("ilike '%plant-photos%'");
   });
 });

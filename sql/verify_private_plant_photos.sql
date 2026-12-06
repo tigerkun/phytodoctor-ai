@@ -10,15 +10,15 @@ select id, name, public
   from storage.buckets
  where id = 'plant-photos';
 
--- 2. Inspect all storage.objects policies touching 'plant-photos'
+-- 2. Inspect ALL storage.objects policies (unfiltered, so broad policies without 'plant-photos' are also visible)
 --    Expected: ONLY four policies ("Users can view/upload/update/delete their own plant photos"),
 --    all scoped to roles = '{authenticated}' and foldername[1] = auth.uid()::text,
---    with NO "Public read access for plant photos" policy remaining.
+--    with NO "Public read access for plant photos", "Anyone can view plant photos",
+--    or "Authenticated users can upload photos" remaining.
 select policyname, cmd, permissive, roles, qual, with_check
   from pg_policies
  where schemaname = 'storage'
    and tablename = 'objects'
-   and (coalesce(qual, '') ilike '%plant-photos%' or coalesce(with_check, '') ilike '%plant-photos%')
  order by cmd, policyname;
 
 -- 3. Post-migration two-account verification checklist (run against live project):

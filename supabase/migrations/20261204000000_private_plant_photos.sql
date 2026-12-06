@@ -79,15 +79,27 @@ create policy "Users can delete their own plant photos"
   );
 
 -- 4. Post-change fail-closed assertions inside the migration transaction:
---    abort and roll back if the bucket is still public, if any public/anon
---    policy remains, if any policy lacks folder-ownership enforcement, or if
---    other unexpected permissive policies on 'plant-photos' remain.
+--    abort and roll back if RLS is disabled, if the bucket is still public,
+--    if ANY broad storage.objects policy lacks a single-bucket lock, or if any
+--    policy applicable to 'plant-photos' allows public/anon, lacks folder
+--    ownership, or lacks UPDATE WITH CHECK.
 do $$
 declare
+  rls_enabled boolean;
   is_public boolean;
   insecure_count integer;
   total_count integer;
 begin
+  select c.relrowsecurity into rls_enabled
+    from pg_class c
+    join pg_namespace n on n.oid = c.relnamespace
+   where n.nspname = 'storage'
+     and c.relname = 'objects';
+
+  if rls_enabled is distinct from true then
+    raise exception 'RLS must be enabled on storage.objects';
+  end if;
+
   select public into is_public
     from storage.buckets
    where id = 'plant-photos';
@@ -100,26 +112,40 @@ begin
     from pg_policies
    where schemaname = 'storage'
      and tablename = 'objects'
-     and (coalesce(qual, '') ilike '%plant-photos%' or coalesce(with_check, '') ilike '%plant-photos%')
      and (
-       'public' = any(roles::text[])
-       or 'anon' = any(roles::text[])
-       or (coalesce(qual, '') not ilike '%foldername%' and coalesce(with_check, '') not ilike '%foldername%')
-       or (cmd = 'UPDATE' and coalesce(with_check, '') not ilike '%foldername%')
+       -- Catch broad policies that do not lock to a specific bucket_id
+       (coalesce(qual, '') not ilike '%bucket_id =%' and coalesce(with_check, '') not ilike '%bucket_id =%')
+       or (
+         (
+           coalesce(qual, '') ilike '%plant-photos%'
+           or coalesce(with_check, '') ilike '%plant-photos%'
+           or (coalesce(qual, '') not ilike '%bucket_id =%' and coalesce(with_check, '') not ilike '%bucket_id =%')
+         )
+         and (
+           'public' = any(roles::text[])
+           or 'anon' = any(roles::text[])
+           or (coalesce(qual, '') not ilike '%foldername%' and coalesce(with_check, '') not ilike '%foldername%')
+           or (cmd = 'UPDATE' and coalesce(with_check, '') not ilike '%foldername%')
+         )
+       )
      );
 
   if insecure_count > 0 then
-    raise exception 'Found % insecure storage.objects policy(ies) remaining for plant-photos', insecure_count;
+    raise exception 'Found % broad or insecure storage.objects policy(ies) remaining', insecure_count;
   end if;
 
   select count(*) into total_count
     from pg_policies
    where schemaname = 'storage'
      and tablename = 'objects'
-     and (coalesce(qual, '') ilike '%plant-photos%' or coalesce(with_check, '') ilike '%plant-photos%');
+     and (
+       coalesce(qual, '') ilike '%plant-photos%'
+       or coalesce(with_check, '') ilike '%plant-photos%'
+       or (coalesce(qual, '') not ilike '%bucket_id =%' and coalesce(with_check, '') not ilike '%bucket_id =%')
+     );
 
   if total_count <> 4 then
-    raise exception 'Expected exactly 4 storage.objects policies for plant-photos, found %', total_count;
+    raise exception 'Expected exactly 4 storage.objects policies covering plant-photos, found %', total_count;
   end if;
 end $$;
 
