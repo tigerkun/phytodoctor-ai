@@ -323,6 +323,8 @@ describe('storage privacy and plant photo deletion cleanup', () => {
 
     expect(verifySql).toContain('from storage.buckets');
     expect(verifySql).toContain('from pg_policies');
-    expect(verifySql).not.toContain("ilike '%plant-photos%'");
+    expect(verifySql).toMatch(/where schemaname = 'storage'\s+and tablename = 'objects'\s+order by cmd, policyname;/);
+    expect(verifySql).toContain('VERIFY_PASS:');
+    expect(verifySql).toContain('VERIFY_FAIL:');
   });
 });
